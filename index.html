@@ -6,33 +6,35 @@
 <title>Talks</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --paper: #fbf8f1;
-  --ink: #22283a;
-  --grey: #4a5268;
-  --red: #c4372b;
-  --rule: #dfe6ef;
+  --bg: #06070a;
+  --ink: #f3f5f9;
+  --grey: #9aa3b5;
+  --red: #ff4f6d;
+  --rule: #23262e;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--paper) repeating-linear-gradient(transparent 0 35px, var(--rule) 35px 36px);
+  background: var(--bg);
   color: var(--ink);
-  font-family: "Patrick Hand", cursive;
-  font-size: 22px;
+  font-family: "Inter", sans-serif;
+  font-size: 18px;
 }
-main { max-width: 760px; margin: 0 auto; padding: 48px 16px; }
-h1 { font-family: Caveat, cursive; font-size: 72px; margin: 0 0 8px; }
-p.lead { color: var(--grey); margin: 0 0 40px; }
+main { max-width: 760px; margin: 0 auto; padding: 64px 16px; }
+h1 { font-family: "Space Grotesk", sans-serif; font-size: 56px; margin: 0 0 8px; }
+h1::after { content: ""; display: block; width: 72px; height: 5px; background: var(--red); margin-top: 10px; }
+p.lead { color: var(--grey); margin: 16px 0 40px; }
 ul { list-style: none; padding: 0; margin: 0; }
-li { padding: 16px 0; border-bottom: 2px dashed var(--rule); }
-li a { color: var(--ink); font-family: Caveat, cursive; font-size: 38px; font-weight: 700; text-decoration: none; }
-li a:hover { color: var(--red); }
-.meta { color: var(--grey); font-size: 20px; }
-.styles a { color: var(--red); font-family: inherit; font-size: inherit; font-weight: 400; text-decoration: underline; }
+li { padding: 20px 0; border-bottom: 1px solid var(--rule); }
+li > a { color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 28px; font-weight: 700; text-decoration: none; }
+li > a:hover { color: var(--red); }
+.meta { color: var(--grey); margin-top: 6px; }
+.styles a { color: var(--red); text-decoration: none; }
+.styles a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -43,7 +45,7 @@ li a:hover { color: var(--red); }
     <li>
       <a href="2026-12-08-sz-meeting/">Confirming SZ clusters with Legacy Survey photometry</a>
       <div class="meta">SZ meeting &middot; 8 December 2026</div>
-      <div class="meta styles">styles: <a href="2026-12-08-sz-meeting/?style=night">black</a> &middot; <a href="2026-12-08-sz-meeting/?style=chalk">chalk</a> &middot; <a href="2026-12-08-sz-meeting/?style=paper">white</a> &middot; <a href="2026-12-08-sz-meeting/?style=blueprint">blueprint</a> &middot; <a href="2026-12-08-sz-meeting/?style=hand">hand-drawn</a></div>
+      <div class="meta styles">styles: <a href="2026-12-08-sz-meeting/?style=night">black</a> &middot; <a href="2026-12-08-sz-meeting/?style=slate">slate</a> &middot; <a href="2026-12-08-sz-meeting/?style=paper">white</a> &middot; <a href="2026-12-08-sz-meeting/?style=blueprint">blueprint</a> &middot; <a href="2026-12-08-sz-meeting/?style=hand">original</a></div>
     </li>
   </ul>
 </main>
