@@ -14,7 +14,7 @@ document.documentElement.dataset.style = STYLE;
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Inter:wght@400;500;700&family=Space+Grotesk:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,600&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Fira+Sans:wght@400;500&family=Inter:wght@400;500;700&family=Space+Grotesk:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,600&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
@@ -22,18 +22,18 @@ document.documentElement.dataset.style = STYLE;
 <style>
 :root, [data-style="night"] {
   --outer: #000;
-  --bg: #06070a;
-  --ink: #f3f5f9;
+  --bg: #000;
+  --ink: #e8e8e8;
   --head: #ffffff;
-  --pen: #4cc9f0;
-  --red: #ff4f6d;
-  --teal: #ffd166;
-  --grey: #9aa3b5;
-  --body-font: "Inter", sans-serif;
-  --head-font: "Space Grotesk", sans-serif;
-  --head-weight: 700;
-  --h1: 80px;
-  --h2: 54px;
+  --pen: #5fa8ff;
+  --red: #ff8a3d;
+  --teal: #7fd18b;
+  --grey: #9a9a9a;
+  --body-font: "Fira Sans", sans-serif;
+  --head-font: "Fira Sans", sans-serif;
+  --head-weight: 500;
+  --h1: 76px;
+  --h2: 52px;
   --p: 30px;
   --small: 26px;
   --note: 30px;
@@ -161,19 +161,13 @@ h1, h2 {
 }
 h1 { font-size: var(--h1); }
 h2 { font-size: var(--h2); align-self: flex-start; margin-bottom: 34px; }
-.section {
-  font-family: var(--head-font);
-  font-size: 24px;
-  color: var(--red);
-  margin: -6px 0 8px 0;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-[data-style="hand"] .section { font-size: 32px; letter-spacing: 0; text-transform: none; }
 p, li { font-size: var(--p); line-height: 1.3; margin: 0 0 16px 0; }
 ul { margin: 0; padding-left: 32px; }
 li { margin-bottom: 20px; }
 li::marker { color: var(--red); }
+[data-style="night"] li::marker { color: var(--grey); }
+[data-style="night"] [data-sk="hl"] { color: var(--red); }
+[data-style="night"] .node b, [data-style="night"] .card h3 { color: var(--head); }
 .small, .small li { font-size: var(--small); }
 .note { font-family: var(--head-font); font-size: var(--note); color: var(--red); line-height: 1.15; }
 .body { flex: 1; min-height: 0; display: flex; gap: 50px; align-items: center; }
@@ -210,6 +204,7 @@ span[data-sk] { display: inline-block; }
   color: var(--grey);
   opacity: .8;
 }
+[data-style="night"] .footer { opacity: 1; color: #777; }
 [data-style="hand"] .footer { font-size: 26px; }
 .flow { display: flex; align-items: stretch; justify-content: center; }
 .node {
@@ -630,7 +625,9 @@ let current = 0;
 slides.forEach((s, i) => {
   const f = document.createElement('div');
   f.className = 'footer';
-  f.innerHTML = '<span>SZ meeting &middot; 8 Dec 2026</span><span>' + (i + 1) + ' / ' + slides.length + '</span>';
+  const sec = s.querySelector('.section');
+  f.innerHTML = '<span>' + (sec ? sec.textContent : '') + '</span><span>' + (i + 1) + ' / ' + slides.length + '</span>';
+  if (sec) sec.remove();
   s.appendChild(f);
 });
 
@@ -670,7 +667,7 @@ document.addEventListener('touchend', e => {
 window.addEventListener('resize', fit);
 
 const THEMES = {
-  night: { ink: '#f3f5f9', pen: '#4cc9f0', red: '#ff4f6d', teal: '#ffd166', grey: '#9aa3b5', bg: '#06070a', hl: 'rgba(255,79,109,0.45)', rough: 0, font: '"Inter", sans-serif', fs: 0.8 },
+  night: { ink: '#e8e8e8', pen: '#5fa8ff', red: '#ff8a3d', teal: '#7fd18b', grey: '#9a9a9a', bg: '#000000', hl: 'none', rough: 0, font: '"Fira Sans", sans-serif', fs: 0.82 },
   slate: { ink: '#ecedef', pen: '#7aa2ff', red: '#ff7a59', teal: '#5eead4', grey: '#a0a6b1', bg: '#16181d', hl: 'rgba(255,122,89,0.35)', rough: 0, font: '"Inter", sans-serif', fs: 0.8 },
   paper: { ink: '#111318', pen: '#1f5bd6', red: '#e0362c', teal: '#0b7a75', grey: '#5d6472', bg: '#ffffff', hl: 'rgba(255,205,0,0.5)', rough: 0, font: '"Inter", sans-serif', fs: 0.8 },
   blueprint: { ink: '#e8f0ff', pen: '#67d1ff', red: '#ffb347', teal: '#9ef0c5', grey: '#8ea3c2', bg: '#0b1d3a', hl: 'rgba(158,240,197,0.28)', rough: 0.4, font: '"IBM Plex Mono", monospace', fs: 0.76 },
@@ -679,6 +676,7 @@ const THEMES = {
 const THEME = THEMES[STYLE];
 const INK = THEME.ink, PEN = THEME.pen, RED = THEME.red, TEAL = THEME.teal, GREY = THEME.grey, BG = THEME.bg;
 const SKETCHY = THEME.rough >= 1;
+const PLAIN = STYLE === 'night';
 
 function tint(hex, alpha) {
   const n = parseInt(hex.slice(1), 16);
@@ -798,18 +796,18 @@ function sketchElements() {
     if (type === 'box') {
       const [svg, w, h] = overlay(el, 8);
       const rc = gen(svg);
-      svg.appendChild(rc.rectangle(8, 8, w, h, { stroke: SKETCHY ? TEAL : tint(TEAL, 0.55), strokeWidth: 2, roughness: 1.4, bowing: 1.5, seed }));
+      svg.appendChild(rc.rectangle(8, 8, w, h, { stroke: SKETCHY ? TEAL : PLAIN ? tint(GREY, 0.5) : tint(TEAL, 0.55), strokeWidth: PLAIN ? 1.5 : 2, roughness: 1.4, bowing: 1.5, seed }));
     } else if (type === 'frame') {
       const [svg, w, h] = overlay(el, 8);
       const rc = gen(svg);
       svg.appendChild(rc.rectangle(8, 8, w, h, { stroke: GREY, strokeWidth: 1.6, roughness: 2, bowing: 2, seed }));
-    } else if (type === 'ul') {
+    } else if (type === 'ul' && !PLAIN) {
       const [svg, w, h] = overlay(el, 8);
       const rc = gen(svg);
       if (SKETCHY) svg.appendChild(rc.line(6, h + 10, w + 12, h + 12, { stroke: RED, strokeWidth: 3, roughness: 1.6, bowing: 2, seed }));
       else if (el.tagName === 'H2') svg.appendChild(rc.line(8, h + 16, 128, h + 16, { stroke: RED, strokeWidth: 6, seed }));
       else svg.appendChild(rc.line(8, h + 10, w + 8, h + 10, { stroke: RED, strokeWidth: 3, seed }));
-    } else if (type === 'hl') {
+    } else if (type === 'hl' && !PLAIN) {
       const [svg, w, h] = overlay(el, 6);
       const rc = gen(svg);
       svg.appendChild(rc.rectangle(2, 6 + h * 0.18, w + 8, h * 0.72, { stroke: 'none', fill: THEME.hl, fillStyle: 'zigzag', hachureGap: 4, fillWeight: 6, roughness: 1.5, seed }));
