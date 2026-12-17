@@ -20,11 +20,11 @@ const THEME_KEY = 'talk-theme';
 @font-face { font-family: "Inter"; src: url("vendor/fonts/Inter-latin.woff2") format("woff2"); font-weight: 400 700; }
 :root {
   --bg: #000000; --ink: #e8e8e8; --head: #ffffff; --grey: #9a9a9a; --rule: #333333;
-  --blue: #338ced; --orange: #e76624;
+  --accent: #e24d8b;
 }
 [data-theme="light"] {
   --bg: #ffffff; --ink: #1b1e24; --head: #0c0e12; --grey: #5d6472; --rule: #d9dce2;
-  --blue: #257de0; --orange: #f47230;
+  --accent: #e5559a;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -58,16 +58,16 @@ figcaption { font-size: 25px; color: var(--ink); margin-bottom: 12px; text-align
 }
 .num { position: absolute; right: 90px; bottom: 22px; font-size: 28px; font-weight: 600; line-height: 1.2; color: var(--ink); }
 .katex { font-size: 1.06em; }
+/* a filled bar, as thin borders vanish when the deck is scaled down */
+.katex .frac-line { border: 0 !important; height: 2px; min-height: 2px; background: currentColor; }
 .eq { position: relative; text-align: center; font-size: 35px; }
 .eq .katex-display { margin: 0; }
 .eq svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.eq ellipse { fill: none; stroke: var(--orange); stroke-width: 3.5; }
+.eq ellipse { fill: none; stroke: var(--accent); stroke-width: 3.5; }
 .stage { position: relative; flex: 1; min-height: 0; width: 100%; margin-top: 30px; }
 .part { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 60px; }
 .part .text { max-width: 520px; flex: 0 0 520px; }
 .part .text p + p { margin-top: 16px; }
-.reflist { columns: 2; column-gap: 60px; }
-.reflist p { font-size: 20px; line-height: 1.4; margin-bottom: 11px; break-inside: avoid; padding-left: 22px; text-indent: -22px; }
 #theme {
   position: fixed; right: 14px; top: 14px; z-index: 5; width: 34px; height: 34px; border-radius: 50%; padding: 0;
   border: 1.5px solid var(--grey); background: linear-gradient(90deg, var(--grey) 50%, transparent 50%);
@@ -155,7 +155,7 @@ figcaption { font-size: 25px; color: var(--ink); margin-bottom: 12px; text-align
     <div class="part"><fig data-src="mcmf_background.svg" data-w="690" data-alt="Galaxy positions in the cluster aperture and background annulus"></fig>
       <div class="text"><h3>Background</h3><p>The same colour cut outside $R_{500}$, scaled to the cluster area.</p></div></div>
     <div class="part"><fig data-src="mcmf_completeness.svg" data-w="690" data-alt="Schechter function and the detected part of it"></fig>
-      <div class="text"><h3>Corrections</h3><p>$C_{\rm cmp}$: galaxies too faint to detect.</p><p>$A_{\rm tcl}/A_{\rm cl}$: area lost to masks.</p></div></div>
+      <div class="text"><h3>Corrections</h3><p>$C_{\rm cmp}$: scales up for members too faint to detect. Here $z = 1.2$ in shallow imaging.</p><p>$A_{\rm tcl}/A_{\rm cl}$: area lost to masks.</p></div></div>
   </div>
   <p class="refs">MCMF: Klein et al. 2018; equation 8 of Klein et al. 2019; ACT DR5 version: Klein, Mohr &amp; Davies 2024. NFW: Navarro et al. 1997, Bartelmann 1996. Schechter 1976. Plots: J0259.0&minus;0659 with our implementation; the correction is shown for a shallow sight line.</p>
 </section>
@@ -179,7 +179,7 @@ figcaption { font-size: 25px; color: var(--ink); margin-bottom: 12px; text-align
         <li style="margin-top: 26px;">How much coincident clusters blend and overlap</li>
       </ol>
     </div>
-    <figure><figcaption>One SZ detection, two clusters on the line of sight</figcaption><fig data-src="two_peaks.svg" data-w="820" data-alt="Richness curve with two clean peaks"></fig></figure>
+    <figure><fig data-src="two_peaks.svg" data-w="820" data-alt="Richness curve with two clean peaks"></fig></figure>
   </div>
   <p class="refs">ACT-CL J0143.5&minus;4451 (Hilton et al. 2021), our implementation of MCMF. Klein, Mohr &amp; Davies 2024 list the same two peaks, at z = 0.27 and 0.49.</p>
 </section>
@@ -224,33 +224,6 @@ figcaption { font-size: 25px; color: var(--ink); margin-bottom: 12px; text-align
       <li style="margin: 0;">Better high-redshift calibration, $0.8 &lt; z &lt; 1.2$</li>
     </ul>
   </div>
-</section>
-
-<section class="slide">
-  <h2>References</h2>
-  <div class="reflist">
-    <p>Bartelmann 1996, A&amp;A 313, 697</p>
-    <p>Bleem et al. 2015, ApJS 216, 27 (SPT-SZ)</p>
-    <p>Bocquet et al. 2019, ApJ 878, 55 (SPT-SZ)</p>
-    <p>Conroy, Gunn &amp; White 2009, ApJ 699, 486 (FSPS)</p>
-    <p>Coulton et al. 2024, PRD 109, 063530 (ACT + Planck y-map)</p>
-    <p>Dey et al. 2019, AJ 157, 168 (Legacy Surveys)</p>
-    <p>Hilton et al. 2021, ApJS 253, 3 (ACT DR5 clusters)</p>
-    <p>Hoffman &amp; Gelman 2014, JMLR 15, 1593 (NUTS)</p>
-    <p>Klein et al. 2018, MNRAS 474, 3324 (MCMF)</p>
-    <p>Klein et al. 2019, MNRAS 488, 739 (MCMF)</p>
-    <p>Klein, Mohr &amp; Davies 2024, A&amp;A 690, A322 (ACT DR5 MCMF)</p>
-    <p>Lang 2014, AJ 147, 108 (unWISE)</p>
-    <p>Lang, Hogg &amp; Schlegel 2016, AJ 151, 36 (WISE forced photometry)</p>
-    <p>Navarro, Frenk &amp; White 1997, ApJ 490, 493</p>
-    <p>Phan, Pradhan &amp; Jankowiak 2019, arXiv:1912.11554 (NumPyro)</p>
-    <p>Piffaretti et al. 2011, A&amp;A 534, A109 (MCXC)</p>
-    <p>Rykoff et al. 2014, ApJ 785, 104 (redMaPPer)</p>
-    <p>Sadibekova et al. 2024, A&amp;A 688, A187 (MCXC-II)</p>
-    <p>Schechter 1976, ApJ 203, 297</p>
-    <p>Wright et al. 2010, AJ 140, 1868 (WISE)</p>
-  </div>
-  <p class="refs" style="right: 190px;">The Legacy Surveys consist of DECaLS, BASS and MzLS (legacysurvey.org/acknowledgment). ACT products from NASA LAMBDA. Software: Matplotlib, healpy, Astropy, KaTeX. Typeface: Inter.</p>
 </section>
 
 </div>

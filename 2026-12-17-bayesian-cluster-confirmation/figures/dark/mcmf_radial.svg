@@ -38,7 +38,7 @@ z
    </g>
    <g id="FillBetweenPolyCollection_1">
     <defs>
-     <path id="mc9f5cc3a54" d="M 71.115009 -56.348873 
+     <path id="mb537779e6f" d="M 71.115009 -56.348873 
 L 71.115009 -56.506576 
 L 72.013368 -60.003752 
 L 72.911726 -63.500927 
@@ -1044,7 +1044,7 @@ z
 "/>
     </defs>
     <g clip-path="url(#p9bf65a840c)">
-     <use xlink:href="#mc9f5cc3a54" x="0" y="331.2" style="fill: #338ced; fill-opacity: 0.15"/>
+     <use xlink:href="#mb537779e6f" x="0" y="331.2" style="fill: #9887ef; fill-opacity: 0.15"/>
     </g>
    </g>
    <g id="matplotlib.axis_1">
@@ -1793,7 +1793,7 @@ L 493.343607 180.791974
 L 513.107499 184.036617 
 L 519.39601 185.023331 
 L 519.39601 185.023331 
-" clip-path="url(#p9bf65a840c)" style="fill: none; stroke: #338ced; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p9bf65a840c)" style="fill: none; stroke: #9887ef; stroke-width: 2.6; stroke-linecap: round"/>
    </g>
    <g id="line2d_16">
     <path d="M 131.841096 274.851127 

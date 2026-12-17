@@ -38,7 +38,7 @@ z
    </g>
    <g id="FillBetweenPolyCollection_1">
     <defs>
-     <path id="m499b8254ea" d="M 52.298923 -95.362315 
+     <path id="mfcc872a411" d="M 52.298923 -95.362315 
 L 52.298923 -95.362315 
 L 54.20087 -95.281082 
 L 56.102817 -96.115839 
@@ -564,12 +564,12 @@ z
 "/>
     </defs>
     <g clip-path="url(#p3f2aaa98d3)">
-     <use xlink:href="#m499b8254ea" x="0" y="388.8" style="fill: #257de0; fill-opacity: 0.2"/>
+     <use xlink:href="#mfcc872a411" x="0" y="388.8" style="fill: #6a4ce2; fill-opacity: 0.2"/>
     </g>
    </g>
    <g id="FillBetweenPolyCollection_2">
     <defs>
-     <path id="m409f2e9a1d" d="M 52.298923 -95.362315 
+     <path id="m754607925c" d="M 52.298923 -95.362315 
 L 52.298923 -95.362315 
 L 54.20087 -95.362315 
 L 56.102817 -95.386541 
@@ -1095,12 +1095,12 @@ z
 "/>
     </defs>
     <g clip-path="url(#p3f2aaa98d3)">
-     <use xlink:href="#m409f2e9a1d" x="0" y="388.8" style="fill: #f47230; fill-opacity: 0.2"/>
+     <use xlink:href="#m754607925c" x="0" y="388.8" style="fill: #e5559a; fill-opacity: 0.2"/>
     </g>
    </g>
    <g id="FillBetweenPolyCollection_3">
     <defs>
-     <path id="mbb0c0ff5ff" d="M 52.298923 -95.362315 
+     <path id="m359a353f78" d="M 52.298923 -95.362315 
 L 52.298923 -95.362315 
 L 54.20087 -95.362315 
 L 56.102817 -95.496272 
@@ -1626,7 +1626,7 @@ z
 "/>
     </defs>
     <g clip-path="url(#p3f2aaa98d3)">
-     <use xlink:href="#mbb0c0ff5ff" x="0" y="388.8" style="fill: #00a383; fill-opacity: 0.2"/>
+     <use xlink:href="#m359a353f78" x="0" y="388.8" style="fill: #c98a00; fill-opacity: 0.2"/>
     </g>
    </g>
    <g id="matplotlib.axis_1">
@@ -2321,7 +2321,7 @@ L 506.864207 294.755373
 L 508.766154 293.939151 
 L 519.4 294.149442 
 L 519.4 294.149442 
-" clip-path="url(#p3f2aaa98d3)" style="fill: none; stroke: #257de0; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p3f2aaa98d3)" style="fill: none; stroke: #6a4ce2; stroke-width: 2.6; stroke-linecap: round"/>
    </g>
    <g id="line2d_13">
     <path d="M 52.298923 293.437685 
@@ -2459,7 +2459,7 @@ L 485.942792 291.899032
 L 487.844739 293.293201 
 L 519.4 293.016389 
 L 519.4 293.016389 
-" clip-path="url(#p3f2aaa98d3)" style="fill: none; stroke: #f47230; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p3f2aaa98d3)" style="fill: none; stroke: #e5559a; stroke-width: 2.6; stroke-linecap: round"/>
    </g>
    <g id="line2d_14">
     <path d="M 52.298923 293.437685 
@@ -2627,7 +2627,7 @@ L 506.864207 265.550291
 L 512.570047 268.03578 
 L 519.4 270.914023 
 L 519.4 270.914023 
-" clip-path="url(#p3f2aaa98d3)" style="fill: none; stroke: #00a383; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p3f2aaa98d3)" style="fill: none; stroke: #c98a00; stroke-width: 2.6; stroke-linecap: round"/>
    </g>
    <g id="line2d_15">
     <path d="M 67.514498 293.437685 

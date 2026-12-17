@@ -44,13 +44,13 @@ CUTOUT_URL = "https://www.legacysurvey.org/viewer/cutout.jpg?ra={}&dec={}&layer=
 # three categorical hues that stay distinct under colour-blindness in every pairing, stepped per theme
 THEMES = {
     "dark": dict(bg="#000000", ink="#e8e8e8", mute="#9a9a9a", faint="#333333",
-                 blue="#338ced", orange="#e76624", green="#00a888",
-                 seq=["#000000", "#0d2a4d", "#17528f", "#338ced", "#8cc4ff", "#eaf4ff"],
-                 heat=["#000000", "#3a1207", "#8a3512", "#e76624", "#ffb27a", "#fff1e2"]),
+                 violet="#9887ef", pink="#e24d8b", gold="#d28e05",
+                 seq=["#000000", "#231a52", "#4a36a8", "#8f7bf0", "#c3b8fb", "#f3f0ff"],
+                 heat=["#000000", "#2a1650", "#7a2a86", "#e24d8b", "#f5a86a", "#fff3d6"]),
     "light": dict(bg="#ffffff", ink="#1b1e24", mute="#5d6472", faint="#d9dce2",
-                  blue="#257de0", orange="#f47230", green="#00a383",
-                  seq=["#ffffff", "#d3e6fb", "#8fc0f5", "#257de0", "#124b91", "#08264d"],
-                  heat=["#ffffff", "#fde3d3", "#fbb58f", "#f47230", "#a83f0c", "#4d1a02"]),
+                  violet="#6a4ce2", pink="#e5559a", gold="#c98a00",
+                  seq=["#ffffff", "#e2dcfb", "#b1a2f2", "#6a4ce2", "#3d2796", "#1d1150"],
+                  heat=["#ffffff", "#fde4d0", "#f6a3b4", "#d84a93", "#6f2a8c", "#25104a"]),
 }
 C = {}
 
@@ -60,7 +60,7 @@ def style(theme):
     C.update(THEMES[theme])
     C["seq"] = LinearSegmentedColormap.from_list("seq", C["seq"])
     C["heat"] = LinearSegmentedColormap.from_list("heat", C["heat"])
-    C["div"] = LinearSegmentedColormap.from_list("div", [C["orange"], C["bg"], C["blue"]])
+    C["div"] = LinearSegmentedColormap.from_list("div", [C["pink"], C["bg"], C["violet"]])
     plt.rcParams.update({
         "font.family": "Inter", "font.size": 17, "mathtext.fontset": "stixsans",
         "axes.labelsize": 19, "axes.titlesize": 18, "xtick.labelsize": 16, "ytick.labelsize": 16,
@@ -152,9 +152,9 @@ def why_optical():
 def why_pz():
     p, k = posterior()
     fig, ax = plt.subplots(figsize=(4.4, 4.4))
-    ax.hist(p["z_free"][:, k], bins=np.arange(0.33, 0.48, 0.004), density=True, color=C["blue"], alpha=0.85,
+    ax.hist(p["z_free"][:, k], bins=np.arange(0.33, 0.48, 0.004), density=True, color=C["violet"], alpha=0.85,
             rwidth=0.9)
-    ax.axvline(Z_SPEC, color=C["orange"], ls="--")
+    ax.axvline(Z_SPEC, color=C["pink"], ls="--")
     top = ax.get_ylim()[1]
     ax.set_ylim(0, 1.22 * top)
     ax.text(Z_SPEC + 0.003, 1.2 * top, r"$z_{\rm spec}$", va="top", fontsize=19)
@@ -200,9 +200,9 @@ def survey_areas():
     ax = fig.add_subplot(projection="mollweide")
     X, Y = np.radians(LON), np.radians(LAT)
     ax.set_facecolor(mpl.colors.to_rgba(C["mute"], 0.16))
-    ax.contourf(X, Y, on_grid(legacy), levels=[0.5, 2], colors=[C["blue"]], alpha=0.5).set_rasterized(True)
-    ax.contour(X, Y, on_grid(act_map), levels=[0.5], colors=[C["orange"]], linewidths=2.4).set_rasterized(True)
-    ax.contour(X, Y, spt, levels=[0.5], colors=[C["green"]], linewidths=2.8, linestyles="--").set_rasterized(True)
+    ax.contourf(X, Y, on_grid(legacy), levels=[0.5, 2], colors=[C["violet"]], alpha=0.5).set_rasterized(True)
+    ax.contour(X, Y, on_grid(act_map), levels=[0.5], colors=[C["pink"]], linewidths=2.4).set_rasterized(True)
+    ax.contour(X, Y, spt, levels=[0.5], colors=[C["gold"]], linewidths=2.8, linestyles="--").set_rasterized(True)
     m = Table.read(DATA / "raw/mcxcii.fit")
     ax.scatter(np.radians(-((cc.as_float(m["RAJ2000"]) + 180) % 360 - 180)), np.radians(cc.as_float(m["DEJ2000"])),
                s=4, color=C["ink"], lw=0, alpha=0.75)
@@ -215,9 +215,9 @@ def survey_areas():
         s.set_visible(True)
         s.set_color(C["mute"])
     h = [mpl.patches.Patch(fc=mpl.colors.to_rgba(C["mute"], 0.28), ec=C["mute"], label="WISE (all sky)"),
-         mpl.patches.Patch(fc=mpl.colors.to_rgba(C["blue"], 0.55), label="Legacy Surveys DR11"),
-         plt.Line2D([], [], color=C["orange"], label="ACT DR5"),
-         plt.Line2D([], [], color=C["green"], ls="--", label="SPT-SZ"),
+         mpl.patches.Patch(fc=mpl.colors.to_rgba(C["violet"], 0.55), label="Legacy Surveys DR11"),
+         plt.Line2D([], [], color=C["pink"], label="ACT DR5"),
+         plt.Line2D([], [], color=C["gold"], ls="--", label="SPT-SZ"),
          plt.Line2D([], [], color=C["ink"], marker="o", ms=4, ls="", label="MCXC-II clusters")]
     fig.legend(handles=h, loc="outside lower center", ncols=3, fontsize=15, handlelength=1.4, columnspacing=1.8)
     return fig
@@ -247,9 +247,9 @@ def red_sequence_histograms():
         mesh = ax.pcolormesh(dm_e, c_e, h.T / v, cmap=C["div"], vmin=-1, vmax=1, rasterized=True)
         x = np.linspace(-3, 2, 60)
         mid = a_s(z) + b_s(z) * x
-        ax.plot(x, mid, color=C["orange"])
+        ax.plot(x, mid, color=C["gold"])
         for sg in (-1, 1):
-            ax.plot(x, mid + sg * sig_s(z), color=C["orange"], lw=1.4, ls="--")
+            ax.plot(x, mid + sg * sig_s(z), color=C["gold"], lw=1.4, ls="--")
         ax.set(title=f"$z = {z}$   ({n_cl} clusters)", xlabel="$m_z - m_*$", ylim=(0, 2.6))
 
         near = np.abs(dm + 0.25) < 1.25          # -1.5 < m - m* < 1
@@ -258,14 +258,14 @@ def red_sequence_histograms():
         var = np.histogram(resid[near], bins=r_e, weights=wt[near] ** 2)[0]
         rc = 0.5 * (r_e[1:] + r_e[:-1])
         ax = axes[1, k]
-        ax.bar(rc, n, width=0.043, color=C["blue"], alpha=0.75, label="galaxies $-$ background")
+        ax.bar(rc, n, width=0.043, color=C["violet"], alpha=0.75, label="galaxies $-$ background")
         ax.errorbar(rc, n, np.sqrt(var), fmt="none", ecolor=C["mute"], lw=1)
         err = cat["err_r-z"][s][near & ~bkg & (np.abs(resid) < 0.3)]
         grid = np.linspace(-0.8, 0.8, 400)
         model = norm.pdf(grid[:, None], 0, np.hypot(sig_s(z), err)).mean(axis=1)
         core = np.abs(rc) < 0.15
         at = np.interp(rc[core], grid, model)
-        ax.plot(grid, model * np.sum(n[core]) / np.sum(at), color=C["orange"], label="red-sequence model")
+        ax.plot(grid, model * np.sum(n[core]) / np.sum(at), color=C["gold"], label="red-sequence model")
         ax.axhline(0, color=C["mute"], lw=0.8)
         ax.set(xlabel=r"$(r-z) - a(z) - b(z)\,(m_z - m_*)$", xlim=(-0.8, 0.8))
     axes[0, 0].set_ylabel("$r - z$")
@@ -286,9 +286,9 @@ def red_sequence_evolution():
     for ax, name in zip(axes, titles):
         s, d = load_spline(JOINT_RS, name, "r-z")
         u = d["used"] & (d["z_bins"] < 1.02)
-        ax.errorbar(d["z_bins"][u], d["values"][u], d["errors"][u], fmt="o", ms=6, lw=1.3, color=C["blue"],
+        ax.errorbar(d["z_bins"][u], d["values"][u], d["errors"][u], fmt="o", ms=6, lw=1.3, color=C["violet"],
                     mec=C["bg"], mew=0.8, label="stacks of 20 clusters")
-        ax.plot(z, s(z), color=C["orange"], label="smooth spline")
+        ax.plot(z, s(z), color=C["gold"], label="smooth spline")
         ax.set(title=titles[name], xlabel="redshift $z$", xlim=(0, 1.03))
     axes[1].axhline(0, color=C["mute"], lw=0.8)
     axes[2].set_ylim(bottom=0)
@@ -325,7 +325,7 @@ def mcmf_colour():
     sc = ax.scatter(dm[s], g["r-z"][s], s=34, c=w[s] / 2 ** 1.5, cmap=trim(C["seq"]), vmin=0, vmax=1, lw=0)
     x = np.linspace(-3, 1.25, 50)
     a, b = (load_spline(RICHNESS_RS, n, "r-z")[0](Z_SPEC) for n in "ab")
-    ax.plot(x, a + b * x, color=C["orange"], lw=2, label="red sequence at $z$")
+    ax.plot(x, a + b * x, color=C["pink"], lw=2, label="red sequence at $z$")
     ax.set(xlabel="$m_z - m_*(z)$", ylabel="$r - z$", ylim=(-0.2, 2.4), xlim=(-3, 1.3))
     ax.legend(loc="upper left", fontsize=14)
     fig.colorbar(sc, ax=ax, label="$w_i$ / maximum", pad=0.02).outline.set_visible(False)
@@ -344,8 +344,8 @@ def mcmf_radial():
     shape = r * projectedNFW(r, R500, rmin=0.15)
     n = shape / np.trapezoid(shape, r / R500)
     fig, ax = plt.subplots(figsize=(7.4, 4.6))
-    ax.plot(r / R500, n, color=C["blue"])
-    ax.fill_between(r / R500, n, color=C["blue"], alpha=0.15, lw=0)
+    ax.plot(r / R500, n, color=C["violet"])
+    ax.fill_between(r / R500, n, color=C["violet"], alpha=0.15, lw=0)
     ax.axvline(0.15 / R500, color=C["mute"], lw=1.2, ls=":")
     ax.text(0.15 / R500 + 0.015, 0.08, "profile held constant\ninside 0.15 Mpc", fontsize=14, va="bottom")
     ax.set(xlabel="$R / R_{500}$", ylabel=r"$n_i \propto 2\pi R\,\Sigma_{\rm NFW}(R)$", xlim=(0, 1),
@@ -361,13 +361,13 @@ def mcmf_background():
     inside = np.hypot(x, y) < th
     s = ok & (np.hypot(x, y) < 30)
     fig, ax = plt.subplots(figsize=(7.4, 4.6))
-    for sel, col, lab, size in ((s & ~inside, C["mute"], "background $j$", 6), (s & inside, C["blue"], "cluster $i$", 12)):
+    for sel, col, lab, size in ((s & ~inside, C["mute"], "background $j$", 6), (s & inside, C["violet"], "cluster $i$", 12)):
         ax.scatter(x[sel], y[sel], s=size, color=col, lw=0, label=lab)
-    ax.add_patch(Circle((0, 0), th, fill=False, ec=C["orange"], lw=2.4))
+    ax.add_patch(Circle((0, 0), th, fill=False, ec=C["pink"], lw=2.4))
     ax.add_patch(Circle((0, 0), 30, fill=False, ec=C["mute"], lw=1.8, ls="--"))
     ax.text(21.5, 23, r"$0.5^\circ$", ha="right", color=C["ink"], transform=ax.transData)
     ax.annotate(r"$R_{500}$", (-th * 0.71, -th * 0.71), (-36, -20), ha="left",
-                arrowprops=dict(arrowstyle="-", color=C["orange"], lw=1.6))
+                arrowprops=dict(arrowstyle="-", color=C["pink"], lw=1.6))
     ax.set(xlim=(31, -31), ylim=(-31, 31), xlabel="East offset [arcmin]", ylabel="North offset [arcmin]")
     ax.set_aspect("equal")
     ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1), markerscale=2.4)
@@ -383,14 +383,20 @@ def mcmf_completeness():
     s = cc.richness.__globals__["schechter"](m, ms)
     seen = s * completeness(m, depth)
     c_cmp = np.trapezoid(s, m) / np.trapezoid(seen, m)
+    x = m - ms
     fig, ax = plt.subplots(figsize=(7.4, 4.6))
-    ax.plot(m - ms, s, color=C["orange"], label="Schechter function")
-    ax.plot(m - ms, seen, color=C["blue"], label="detected at this depth")
-    ax.fill_between(m - ms, seen, s, color=C["orange"], alpha=0.22, lw=0)
-    ax.fill_between(m - ms, seen, color=C["blue"], alpha=0.15, lw=0)
-    ax.set(xlabel="$m_z - m_*(z)$", ylabel="galaxies per mag", yticks=[], xlim=(-3, 1.25), ylim=(0, 1.05 * s.max()))
-    ax.text(-2.85, 0.42 * s.max(), f"$z = {z}$, shallow imaging:\n$C_{{\\rm cmp}} = {c_cmp:.2f}$", fontsize=17, linespacing=1.5)
-    ax.legend(loc="upper left")
+    ax.fill_between(x, seen, color=C["violet"], alpha=0.3, lw=0)
+    ax.fill_between(x, seen, s, color=C["pink"], alpha=0.35, lw=0)
+    ax.plot(x, seen, color=C["violet"])
+    ax.plot(x, s, color=C["pink"])
+    top = s.max()
+    ax.text(0.28, 0.2 * top, "detected", ha="center", fontsize=18)
+    ax.annotate("missed:\ntoo faint", (0.95, 0.78 * top), (-0.5, 0.92 * top), fontsize=18, ha="center", va="center",
+                arrowprops=dict(arrowstyle="-", color=C["ink"], lw=1.3, shrinkA=4))
+    ax.text(-2.9, 0.5 * top, r"$C_{\rm cmp} = \dfrac{\mathrm{detected + missed}}{\mathrm{detected}}$" + f" $= {c_cmp:.1f}$",
+            fontsize=19, va="center")
+    ax.set(xlabel=r"$m_z - m_*(z)$   (fainter $\rightarrow$)", ylabel="cluster galaxies per mag", yticks=[],
+           xlim=(-3, 1.25), ylim=(0, 1.05 * top))
     return fig
 
 
@@ -398,9 +404,9 @@ def mcmf_completeness():
 def mcmf_lambda():
     _, z, lam, err = curves_of(CLUSTER)
     fig, ax = plt.subplots(figsize=(7.4, 4.6))
-    ax.fill_between(z, lam - err, lam + err, color=C["blue"], alpha=0.2, lw=0)
-    ax.plot(z, lam, color=C["blue"])
-    ax.axvline(Z_SPEC, color=C["orange"], ls="--", lw=2)
+    ax.fill_between(z, lam - err, lam + err, color=C["violet"], alpha=0.2, lw=0)
+    ax.plot(z, lam, color=C["violet"])
+    ax.axvline(Z_SPEC, color=C["pink"], ls="--", lw=2)
     ax.text(Z_SPEC + 0.015, 1.12 * lam.max(), r"$z_{\rm spec}$", va="top", fontsize=19)
     ax.axhline(0, color=C["mute"], lw=0.8)
     ax.set(xlabel="redshift $z$", ylabel=r"richness $\lambda(z)$", xlim=(0.05, 1.2), ylim=(None, 1.15 * lam.max()))
@@ -412,7 +418,7 @@ def mcmf_curves():
     spec = np.char.strip(np.asarray(t["z_type"]).astype(str)) == "spec"
     ids = np.char.strip(np.asarray(t["cluster_id"]).astype(str))
     fig, ax = plt.subplots(figsize=(7.2, 5.4))
-    for (lo, hi), col in zip(((0.18, 0.26), (0.48, 0.54), (0.78, 0.86)), (C["blue"], C["orange"], C["green"])):
+    for (lo, hi), col in zip(((0.18, 0.26), (0.48, 0.54), (0.78, 0.86)), (C["violet"], C["pink"], C["gold"])):
         s = spec & (np.asarray(t["z_mcmf"]) > lo) & (np.asarray(t["z_mcmf"]) < hi)
         s &= np.abs(np.asarray(t["z_rec"]) - np.asarray(t["z_mcmf"])) < 0.02
         sig = np.where(s, np.nan_to_num(np.asarray(t["significance_peaks"])[:, 0]), 0)
@@ -436,11 +442,11 @@ def mcmf_template():
     pk = cc.fit_richness_peaks(z, lam, err, templates, z_min=0.05, max_peaks=1)[0]
     t = templates[pk["template_bin"]]
     fig, ax = plt.subplots(figsize=(7.2, 5.4))
-    ax.errorbar(z, lam, err, fmt="o", ms=5.5, lw=1.2, color=C["blue"], mec=C["bg"], mew=0.6, label=r"$\lambda(z)$")
+    ax.errorbar(z, lam, err, fmt="o", ms=5.5, lw=1.2, color=C["violet"], mec=C["bg"], mew=0.6, label=r"$\lambda(z)$")
     g = np.linspace(pk["z_peak"] - 0.08, pk["z_peak"] + 0.08, 300)      # the fitted window
     f = lambda zz: pk["amplitude"] * np.interp(zz - pk["z_cluster"], t["dz_grid"], t["template"])
-    ax.plot(g, f(g), color=C["orange"], lw=3.4, zorder=3, label="stacked template, fitted")
-    ax.axvline(pk["z_cluster"], color=C["orange"], lw=1.4, ls=":")
+    ax.plot(g, f(g), color=C["pink"], lw=3.4, zorder=3, label="stacked template, fitted")
+    ax.axvline(pk["z_cluster"], color=C["pink"], lw=1.4, ls=":")
     ax.axhline(0, color=C["mute"], lw=0.8)
     top = 1.25 * np.nanmax(lam)
     ax.text(pk["z_cluster"] + 0.012, 0.955 * top, f"$z_{{\\rm fit}} = {pk['z_cluster']:.3f}$", va="top")
@@ -454,10 +460,10 @@ def mcmf_template():
 def two_peaks():
     row, z, lam, err = curves_of("ACT-CL J0143.5-4451")
     fig, ax = plt.subplots(figsize=(8.0, 5.4))
-    ax.fill_between(z, lam - err, lam + err, color=C["blue"], alpha=0.22, lw=0)
-    ax.plot(z, lam, color=C["blue"])
+    ax.fill_between(z, lam - err, lam + err, color=C["violet"], alpha=0.22, lw=0)
+    ax.plot(z, lam, color=C["violet"])
     for zp, ha, dx in ((row["z_peaks"][0], "right", -8), (row["z_peaks"][1], "left", 8)):
-        ax.axvline(zp, color=C["orange"], lw=1.4, ls=":")
+        ax.axvline(zp, color=C["pink"], lw=1.4, ls=":")
         ax.annotate(f"$z = {zp:.2f}$", (zp, 1.13 * lam.max()), (dx, 0), textcoords="offset points", ha=ha, fontsize=19)
     ax.axhline(0, color=C["mute"], lw=0.8)
     ax.set(xlabel="redshift $z$", ylabel=r"richness $\lambda(z)$", xlim=(0.05, 1.0), ylim=(None, 1.2 * lam.max()))
@@ -496,8 +502,8 @@ def bayes_profile():
     total = np.sum(r < 1) - np.pi * bkg
     mid = 0.5 * (edges[1:] + edges[:-1])
     fig, ax = plt.subplots(figsize=(7.4, 4.6))
-    ax.plot(x, u, color=C["blue"], label=r"$u_j(R)$, projected NFW")
-    ax.errorbar(mid, (n / ring - bkg) / total, np.sqrt(n) / ring / total, fmt="o", ms=8, lw=1.6, color=C["orange"],
+    ax.plot(x, u, color=C["violet"], label=r"$u_j(R)$, projected NFW")
+    ax.errorbar(mid, (n / ring - bkg) / total, np.sqrt(n) / ring / total, fmt="o", ms=8, lw=1.6, color=C["pink"],
                 mec=C["bg"], label="galaxies in J0259")
     ax.set(xlabel=r"$R / \theta_{500}$", ylabel="density (normalised)", xlim=(0, 1), ylim=(0, None))
     ax.legend(loc="upper right")
@@ -511,7 +517,7 @@ def bayes_luminosity():
     s /= np.trapezoid(s, x)
     ms = mstar_fsps()
     fig, ax = plt.subplots(figsize=(7.4, 4.6))
-    for z, col in ((0.8, C["blue"]), (1.0, C["orange"]), (1.2, C["green"])):
+    for z, col in ((0.8, C["violet"]), (1.0, C["pink"]), (1.2, C["gold"])):
         ax.plot(x, s * completeness(x + ms(z), depth), color=col, label=f"$S\\,C_j$ at $z = {z}$")
     ax.plot(x, s, color=C["ink"], lw=2, ls="--", label="$S(x)$, Schechter")
     ax.set(xlabel="$x = m_z - m_*(z)$", ylabel="members per mag", yticks=[], xlim=(-3, 2), ylim=(0, None))
@@ -526,7 +532,7 @@ def bayes_colour():
     red = (1 - m["phi"]) * norm.pdf(c, m["a"], m["sig"])
     blue = m["phi"] * norm.pdf(c, m["a"] + m["delta"], m["sig_blue"])
     fig, ax = plt.subplots(figsize=(7.4, 4.6))
-    for y, col, lab in ((red, C["orange"], r"$(1-\phi)\,p_{\rm red}$"), (blue, C["blue"], r"$\phi\,p_{\rm blue}$")):
+    for y, col, lab in ((red, C["pink"], r"$(1-\phi)\,p_{\rm red}$"), (blue, C["violet"], r"$\phi\,p_{\rm blue}$")):
         ax.fill_between(c, y, color=col, alpha=0.2, lw=0)
         ax.plot(c, y, color=col, label=lab)
     ax.set(xlabel="$r - z$ at $m_z = m_*$", ylabel="probability density", yticks=[], xlim=(-0.2, 1.7), ylim=(0, None))
@@ -592,7 +598,7 @@ def bayes_total():
     print(f"example: {n.sum()} galaxies, model {field.sum() + sum(p.sum() for p in parts):.0f}, A = {np.exp(ln_a):.0f}")
     fig, ax = plt.subplots(figsize=(7.4, 4.6))
     base = np.zeros(len(mid))
-    for y, col, lab in ((field, C["mute"], "field"), (parts[1], C["blue"], "blue members"), (parts[0], C["orange"], "red members")):
+    for y, col, lab in ((field, C["mute"], "field"), (parts[1], C["violet"], "blue members"), (parts[0], C["pink"], "red members")):
         ax.bar(mid, y, 0.09, bottom=base, color=col, alpha=0.8, label=lab, lw=0)
         base = base + y
     ax.errorbar(mid, n, np.sqrt(n), fmt="o", ms=6.5, lw=1.5, color=C["ink"], mec=C["bg"], label="J0259 galaxies")
@@ -612,9 +618,9 @@ def recovery():
         hb = ax.hexbin(ref[sel], fit[sel], gridsize=42, extent=(*ext, *ext), mincnt=1, norm=nm,
                        cmap=trim(C["seq"], 0.28), linewidths=0.3, edgecolors=C["bg"])
         t = np.linspace(*ext, 50)
-        ax.plot(t, t, color=C["orange"], lw=1.5)
+        ax.plot(t, t, color=C["pink"], lw=1.5)
         for sg in (-1, 1):
-            ax.plot(t, t + sg * 0.05 * (1 + t), color=C["orange"], lw=1.2, ls=":")
+            ax.plot(t, t + sg * 0.05 * (1 + t), color=C["pink"], lw=1.2, ls=":")
         d = (fit[sel] - ref[sel]) / (1 + ref[sel])
         nmad = 1.4826 * np.median(np.abs(d - np.median(d)))
         out = np.mean(np.abs(d) > 0.05)

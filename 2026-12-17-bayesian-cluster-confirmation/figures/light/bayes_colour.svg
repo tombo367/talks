@@ -38,7 +38,7 @@ z
    </g>
    <g id="FillBetweenPolyCollection_1">
     <defs>
-     <path id="maae70cff8f" d="M 29.989498 -56.348873 
+     <path id="m248fd9245b" d="M 29.989498 -56.348873 
 L 29.989498 -56.348873 
 L 30.823906 -56.348873 
 L 31.658313 -56.348873 
@@ -1244,12 +1244,12 @@ z
 "/>
     </defs>
     <g clip-path="url(#p4cd4082641)">
-     <use xlink:href="#maae70cff8f" x="0" y="331.2" style="fill: #f47230; fill-opacity: 0.2"/>
+     <use xlink:href="#m248fd9245b" x="0" y="331.2" style="fill: #e5559a; fill-opacity: 0.2"/>
     </g>
    </g>
    <g id="FillBetweenPolyCollection_2">
     <defs>
-     <path id="mb6aff8ec08" d="M 29.989498 -56.348873 
+     <path id="mde49c22e74" d="M 29.989498 -56.348873 
 L 29.989498 -56.348873 
 L 30.823906 -56.348873 
 L 31.658313 -56.348873 
@@ -2455,7 +2455,7 @@ z
 "/>
     </defs>
     <g clip-path="url(#p4cd4082641)">
-     <use xlink:href="#mb6aff8ec08" x="0" y="331.2" style="fill: #257de0; fill-opacity: 0.2"/>
+     <use xlink:href="#mde49c22e74" x="0" y="331.2" style="fill: #6a4ce2; fill-opacity: 0.2"/>
     </g>
    </g>
    <g id="matplotlib.axis_1">
@@ -3130,7 +3130,7 @@ L 374.599912 274.836068
 L 399.632146 274.851127 
 L 529.79976 274.851127 
 L 529.79976 274.851127 
-" clip-path="url(#p4cd4082641)" style="fill: none; stroke: #f47230; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p4cd4082641)" style="fill: none; stroke: #e5559a; stroke-width: 2.6; stroke-linecap: round"/>
    </g>
    <g id="line2d_9">
     <path d="M 29.989498 274.851127 
@@ -3190,7 +3190,7 @@ L 425.498787 274.788957
 L 453.034244 274.848329 
 L 529.79976 274.851127 
 L 529.79976 274.851127 
-" clip-path="url(#p4cd4082641)" style="fill: none; stroke: #257de0; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p4cd4082641)" style="fill: none; stroke: #6a4ce2; stroke-width: 2.6; stroke-linecap: round"/>
    </g>
    <g id="patch_3">
     <path d="M 29.989498 274.851127 
@@ -3207,7 +3207,7 @@ L 529.79976 274.851127
      <path d="M 46.189498 30.33774 
 L 64.189498 30.33774 
 L 82.189498 30.33774 
-" style="fill: none; stroke: #f47230; stroke-width: 2.6; stroke-linecap: round"/>
+" style="fill: none; stroke: #e5559a; stroke-width: 2.6; stroke-linecap: round"/>
     </g>
     <g id="text_10">
      <!-- $(1-\phi)\,p_{\rm red}$ -->
@@ -3394,7 +3394,7 @@ z
      <path d="M 46.189498 61.117037 
 L 64.189498 61.117037 
 L 82.189498 61.117037 
-" style="fill: none; stroke: #257de0; stroke-width: 2.6; stroke-linecap: round"/>
+" style="fill: none; stroke: #6a4ce2; stroke-width: 2.6; stroke-linecap: round"/>
     </g>
     <g id="text_11">
      <!-- $\phi\,p_{\rm blue}$ -->
