@@ -11,12 +11,12 @@ View online: https://tombo367.github.io/talks/2026-12-17-bayesian-cluster-confir
 
 | Key | Action |
 |---|---|
-| Space, right arrow, click | next step or slide |
+| Space, right arrow, click | next slide |
 | Left arrow, click on the left third | back |
 | T | switch between dark and light |
 | F | full screen |
 
-On the MCMF and Bayesian model slides each step circles one term of the equation and shows its plot. `#5.2` in the address opens slide 5 at step 2. Everything the slides need is in this folder, so they also work offline.
+The MCMF and Bayesian model equations run over several slides with the same number, each circling one term and showing its plot. `#5.2` in the address opens slide 5 with term 2 circled. Everything the slides need is in this folder, so they also work offline.
 
 ## Figures
 
