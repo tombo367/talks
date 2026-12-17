@@ -243,8 +243,9 @@ def red_sequence_histograms():
         n_cl = len(np.unique(cat["cluster_id"][s]))
         h = np.histogram2d(dm, c, bins=[dm_e, c_e], weights=wt)[0]
         ax = axes[0, k]
-        v = np.percentile(np.abs(h), 98.5)
-        mesh = ax.pcolormesh(dm_e, c_e, h.T / v, cmap=C["div"], vmin=-1, vmax=1, rasterized=True)
+        # one scale for all panels; from -0.5 to 1.5 with the background colour at 0
+        mesh = ax.pcolormesh(dm_e, c_e, h.T / n_cl, cmap=mpl.colors.ListedColormap(C["div"](np.linspace(1 / 3, 1, 256))),
+                             vmin=-0.5, vmax=1.5, rasterized=True)
         x = np.linspace(-3, 2, 60)
         mid = a_s(z) + b_s(z) * x
         ax.plot(x, mid, color=C["gold"])
@@ -273,8 +274,8 @@ def red_sequence_histograms():
     axes[1, 0].legend(loc="upper left", fontsize=13, handlelength=1.2, borderaxespad=0)
     top = axes[1, 0].get_ylim()[1]
     axes[1, 0].set_ylim(top=1.5 * top)
-    cb = fig.colorbar(mesh, ax=axes[0, :], pad=0.01, ticks=[-1, 0, 1])
-    cb.ax.set_yticklabels(["deficit", "0", "excess"])
+    cb = fig.colorbar(mesh, ax=axes[0, :], pad=0.01, ticks=[-0.5, 0, 0.5, 1, 1.5], extend="max",
+                      label="galaxies $-$ background\nper cluster")
     cb.outline.set_visible(False)
     return fig
 
