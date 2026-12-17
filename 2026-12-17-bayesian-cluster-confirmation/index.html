@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bayesian Cluster Confirmation</title>
+<script>
+// ?theme=light or ?theme=dark wins, then the last choice made with T, then dark
+const THEME_KEY = 'talk-theme';
+(() => {
+  let t = new URLSearchParams(location.search).get('theme');
+  if (t !== 'light' && t !== 'dark') { try { t = localStorage.getItem(THEME_KEY); } catch (e) {} }
+  document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
+})();
+</script>
+<link rel="stylesheet" href="vendor/katex.min.css">
+<script src="vendor/katex.min.js"></script>
+<script src="vendor/auto-render.min.js"></script>
+<style>
+@font-face { font-family: "Inter"; src: url("vendor/fonts/Inter-latin.woff2") format("woff2"); font-weight: 400 700; }
+:root {
+  --bg: #000000; --ink: #e8e8e8; --head: #ffffff; --grey: #9a9a9a; --rule: #333333;
+  --blue: #338ced; --orange: #e76624;
+}
+[data-theme="light"] {
+  --bg: #ffffff; --ink: #1b1e24; --head: #0c0e12; --grey: #5d6472; --rule: #d9dce2;
+  --blue: #257de0; --orange: #f47230;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: "Inter", sans-serif; overflow: hidden; }
+#deck { position: absolute; width: 1600px; height: 900px; left: 50%; top: 50%; transform-origin: center; }
+.slide {
+  position: absolute; inset: 0; padding: 54px 90px 100px; display: flex; flex-direction: column;
+  background: var(--bg); visibility: hidden;
+}
+.slide.active { visibility: visible; }
+h1, h2 { color: var(--head); font-weight: 600; margin: 0; letter-spacing: -.015em; }
+h1 { font-size: 92px; line-height: 1.08; }
+h2 { font-size: 50px; line-height: 1.15; margin-bottom: 22px; }
+p, li { font-size: 30px; line-height: 1.38; margin: 0; }
+ul { margin: 0; padding-left: 30px; }
+li + li { margin-top: 16px; }
+li::marker { color: var(--grey); }
+h3 { font-size: 32px; font-weight: 600; color: var(--head); margin: 0 0 8px; }
+.grey { color: var(--grey); }
+.small { font-size: 25px; }
+.body { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 56px; }
+.col { flex-direction: column; gap: 26px; }
+.text { flex: 1; min-width: 0; }
+img { display: block; }
+[data-theme="dark"] img.l, [data-theme="light"] img.d { display: none; }
+figure { margin: 0; flex: none; }
+figcaption { font-size: 25px; color: var(--ink); margin-bottom: 12px; text-align: center; }
+.arrow { flex: none; width: 56px; color: var(--grey); }
+.refs {
+  position: absolute; left: 90px; right: 190px; bottom: 26px; font-size: 17px; line-height: 1.4; color: var(--grey);
+}
+.num { position: absolute; right: 90px; bottom: 26px; font-size: 17px; color: var(--grey); }
+.katex { font-size: 1.06em; }
+.eq { position: relative; text-align: center; font-size: 35px; }
+.eq .katex-display { margin: 0; }
+.eq svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.eq ellipse { fill: none; stroke: var(--orange); stroke-width: 3.5; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.eq ellipse.on { stroke-dashoffset: 0; transition: stroke-dashoffset .45s ease; }
+.stage { position: relative; flex: 1; min-height: 0; width: 100%; margin-top: 30px; }
+.part { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 60px; visibility: hidden; }
+.part.on { visibility: visible; }
+.part .text { max-width: 520px; flex: 0 0 520px; }
+.part .text p + p { margin-top: 16px; }
+.reflist { columns: 2; column-gap: 60px; }
+.reflist p { font-size: 20px; line-height: 1.4; margin-bottom: 11px; break-inside: avoid; padding-left: 22px; text-indent: -22px; }
+#theme {
+  position: fixed; right: 14px; top: 14px; z-index: 5; width: 34px; height: 34px; border-radius: 50%; padding: 0;
+  border: 1.5px solid var(--grey); background: linear-gradient(90deg, var(--grey) 50%, transparent 50%);
+  opacity: .35; cursor: pointer;
+}
+#theme:hover, #theme:focus-visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .eq ellipse.on { transition: none; } }
+@media print {
+  @page { size: 1600px 900px; margin: 0; }
+  body { overflow: visible; }
+  #deck { position: static; transform: none !important; height: auto; }
+  #theme { display: none; }
+  .slide { position: relative; height: 900px; visibility: visible; break-after: page; }
+}
+</style>
+</head>
+<body>
+<button id="theme" type="button" title="Switch light / dark (T)" aria-label="Switch between light and dark"></button>
+<div id="deck">
+
+<section class="slide">
+  <div class="body col" style="align-items: flex-start;">
+    <h1>Bayesian Cluster Confirmation</h1>
+    <p style="font-size: 36px; margin-top: 20px;">Tom Borrett</p>
+    <p class="grey">University of Cambridge</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Why confirm clusters?</h2>
+  <div class="body" style="gap: 22px;">
+    <figure><figcaption>SZ signal: a cluster, no redshift</figcaption><fig data-src="why_sz.jpg" data-w="410" data-alt="Compton-y map of ACT-CL J0259.0-0659"></fig></figure>
+    <svg class="arrow" viewBox="0 0 56 30"><path d="M2 15H52M40 4l13 11-13 11" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+    <figure><figcaption>Optical survey: its galaxies</figcaption><fig data-src="why_optical.jpg" data-w="410" data-alt="Legacy Surveys image of the same field"></fig></figure>
+    <svg class="arrow" viewBox="0 0 56 30"><path d="M2 15H52M40 4l13 11-13 11" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+    <figure><figcaption>Redshift distribution</figcaption><fig data-src="why_pz.svg" data-w="410" data-alt="Posterior of the cluster redshift"></fig></figure>
+  </div>
+  <p class="refs">ACT-CL J0259.0&minus;0659, the same 8.3&prime; field in both images. SZ: ACT + Planck y-map, Coulton et al. 2024. Optical: Legacy Surveys / D. Lang (Perimeter Institute), DR10. Cluster: Hilton et al. 2021. p(z): this work.</p>
+</section>
+
+<section class="slide">
+  <h2>Optical surveys</h2>
+  <div class="body" style="gap: 40px;">
+    <div class="text">
+      <h3>Legacy Surveys</h3>
+      <ul>
+        <li>DECaLS, BASS and MzLS</li>
+        <li>DR11 adds other DECam data: DES, DELVE and DeROSITAS</li>
+        <li>$g, r, z$, with $i$ in the south</li>
+      </ul>
+      <h3 style="margin-top: 40px;">WISE</h3>
+      <ul>
+        <li>$W1$ and $W2$ (3.4 and 4.6 &micro;m)</li>
+        <li>Forced photometry on the unWISE coadds, at the optical source positions</li>
+      </ul>
+    </div>
+    <figure><fig data-src="survey_areas.svg" data-w="960" data-alt="Sky map of the WISE, Legacy Surveys, ACT DR5 and SPT-SZ areas with MCXC-II clusters"></fig></figure>
+  </div>
+  <p class="refs">Legacy Surveys: Dey et al. 2019; DR11 bricks with g, r and z. WISE: Wright et al. 2010; unWISE: Lang 2014; forced photometry: Lang et al. 2016. ACT DR5 search area: Hilton et al. 2021. SPT-SZ: Bleem et al. 2015. MCXC-II: Sadibekova et al. 2024. Equatorial coordinates, RA = 0 at the centre, increasing to the left.</p>
+</section>
+
+<section class="slide">
+  <h2>Red-sequence galaxies: I</h2>
+  <div class="body"><figure><fig data-src="red_sequence_histograms.svg" data-w="1400" data-alt="Background-subtracted colour-magnitude histograms at three redshifts with the red-sequence model"></fig></figure></div>
+  <p class="refs">Stacked, background-subtracted galaxies within R<sub>500</sub> of spec-z clusters: redMaPPer (Rykoff et al. 2014), SPT-SZ (Bocquet et al. 2019), MCXC (Piffaretti et al. 2011). Photometry: Legacy Surveys DR11 (Dey et al. 2019). Dashed: intrinsic scatter.</p>
+</section>
+
+<section class="slide">
+  <h2>Red-sequence galaxies: II</h2>
+  <div class="body col">
+    <p style="font-size: 34px;">$(r-z)_{\rm RS} = a(z) + b(z)\,\big[m_z - m_*(z)\big]\;\pm\;\sigma(z)$</p>
+    <figure><fig data-src="red_sequence_evolution.svg" data-w="1420" data-alt="Intercept, slope and scatter of the r-z red sequence against redshift"></fig></figure>
+  </div>
+  <p class="refs">This work, fitted to the same spec-z clusters. Photometry: Legacy Surveys DR11 (Dey et al. 2019). m<sub>*</sub>(z): passively evolving FSPS model (Conroy et al. 2009).</p>
+</section>
+
+<section class="slide" data-steps="4">
+  <h2>Current methods: MCMF</h2>
+  <p>Counts over-densities of red-sequence galaxies along the line of sight</p>
+  <div class="eq" style="margin-top: 34px;">$$\lambda(z) = \htmlClass{c4}{\frac{C_{\rm cmp}(z)\,A_{\rm tcl}(z)}{A_{\rm cl}(z)}}\left[\;\sum_{i}\;\;\htmlClass{c1}{w_i(z)}\;\;\;\htmlClass{c2}{n_i(z)}\;\;-\;\;\htmlClass{c3}{\frac{A_{\rm cl}(z)}{A_{\rm BG}(z)}\sum_{j} w_j(z)}\;\right]$$</div>
+  <div class="stage">
+    <div class="part"><fig data-src="mcmf_lambda.svg" data-w="690" data-alt="Richness against redshift for one cluster"></fig>
+      <div class="text"><h3>Richness $\lambda(z)$</h3><p>Scan in redshift: a cluster shows up as a peak.</p></div></div>
+    <div class="part"><fig data-src="mcmf_colour.svg" data-w="690" data-alt="Colour-magnitude diagram coloured by weight"></fig>
+      <div class="text"><h3>Colour weight $w_i$</h3><p>How close each galaxy is to the red sequence at $z$, in $g-r$, $r-z$ and $z-W1$.</p></div></div>
+    <div class="part"><fig data-src="mcmf_radial.svg" data-w="690" data-alt="Radial weight against radius"></fig>
+      <div class="text"><h3>Radial weight $n_i$</h3><p>Projected NFW profile with $R_s = R_{500}/6$, normalised within $R_{500}$.</p></div></div>
+    <div class="part"><fig data-src="mcmf_background.svg" data-w="690" data-alt="Galaxy positions in the cluster aperture and background annulus"></fig>
+      <div class="text"><h3>Background</h3><p>The same colour cut outside $R_{500}$, scaled to the cluster area.</p></div></div>
+    <div class="part"><fig data-src="mcmf_completeness.svg" data-w="690" data-alt="Schechter function and the detected part of it"></fig>
+      <div class="text"><h3>Corrections</h3><p>$C_{\rm cmp}$: galaxies too faint to detect.</p><p>$A_{\rm tcl}/A_{\rm cl}$: area lost to masks.</p></div></div>
+  </div>
+  <p class="refs">MCMF: Klein et al. 2018; equation 8 of Klein et al. 2019; ACT DR5 version: Klein, Mohr &amp; Davies 2024. NFW: Navarro et al. 1997, Bartelmann 1996. Schechter 1976. Plots: J0259.0&minus;0659 with our implementation; the correction is shown for a shallow sight line.</p>
+</section>
+
+<section class="slide">
+  <h2>MCMF: from richness to redshift</h2>
+  <div class="body" style="gap: 50px;">
+    <figure><figcaption>Richness curves</figcaption><fig data-src="mcmf_curves.svg" data-w="680" data-alt="Richness curves of three clusters"></fig></figure>
+    <figure><figcaption>Template fit</figcaption><fig data-src="mcmf_template.svg" data-w="680" data-alt="Stacked template fitted to a richness peak"></fig></figure>
+  </div>
+  <p class="refs">Method: Klein et al. 2018, 2019. Curves: our implementation on Legacy Surveys DR11. Left: ACT-CL J0131.8&minus;1336, J0147.1+1537, J1407.0+1048. Right: ACT-CL J0259.0&minus;0659 (z<sub>spec</sub> = 0.421). Spectroscopic redshifts as listed by Klein, Mohr &amp; Davies 2024.</p>
+</section>
+
+<section class="slide">
+  <h2>Going beyond</h2>
+  <div class="body">
+    <div class="text">
+      <p style="margin-bottom: 30px;">We want to answer two things:</p>
+      <ol style="margin: 0; padding-left: 36px;">
+        <li>A calibrated $p(z)$ for each cluster</li>
+        <li style="margin-top: 26px;">How much coincident clusters blend and overlap</li>
+      </ol>
+    </div>
+    <figure><figcaption>One SZ detection, two clusters on the line of sight</figcaption><fig data-src="two_peaks.svg" data-w="820" data-alt="Richness curve with two clean peaks"></fig></figure>
+  </div>
+  <p class="refs">ACT-CL J0143.5&minus;4451 (Hilton et al. 2021), our implementation of MCMF. Klein, Mohr &amp; Davies 2024 list the same two peaks, at z = 0.27 and 0.49.</p>
+</section>
+
+<section class="slide" data-steps="5">
+  <h2>Bayesian cluster confirmation</h2>
+  <p>Every galaxy near the cluster is a Poisson draw from the members or the field</p>
+  <div class="eq" style="margin-top: 34px; font-size: 32px;">$$\frac{{\rm d}N}{{\rm d}\Omega\,{\rm d}m\,{\rm d}\boldsymbol{c}} =\;\; \htmlClass{c5}{A_j}\;\;\;\htmlClass{c1}{u_j(R)}\;\;\htmlClass{c2}{\frac{S(x)\,C_j(m)}{N_S}}\;\htmlClass{c3}{\Big[(1-\phi)\,p_{\rm red}(\boldsymbol{c}\,|\,x) + \phi\,p_{\rm blue}(\boldsymbol{c}\,|\,x)\Big]}\;+\;\htmlClass{c4}{n_j\,\rho(m,\boldsymbol{c})}$$</div>
+  <div class="stage">
+    <div class="part"><fig data-src="bayes_total.svg" data-w="690" data-alt="Colour histogram of one cluster against the model"></fig>
+      <div class="text"><h3>The model</h3><p>$m$: $z$-band magnitude<br>$\boldsymbol{c}$: $g-r$, $r-z$, $z-W1$<br>$x = m - m_*(z_j)$</p></div></div>
+    <div class="part"><fig data-src="bayes_profile.svg" data-w="690" data-alt="Projected NFW profile with the galaxies of one cluster"></fig>
+      <div class="text"><h3>Where members are</h3><p>Projected NFW profile, normalised within $\theta_{500}$.</p></div></div>
+    <div class="part"><fig data-src="bayes_luminosity.svg" data-w="690" data-alt="Luminosity function times completeness at three redshifts"></fig>
+      <div class="text"><h3>How bright they are</h3><p>Schechter function times the chance of detecting the galaxy.</p></div></div>
+    <div class="part"><fig data-src="bayes_colour.svg" data-w="690" data-alt="Red and blue member colour distributions"></fig>
+      <div class="text"><h3>What colour they are</h3><p>Red sequence: $a(z)$, $b(z)$, $\sigma(z)$.</p><p>A broad blue component takes the star-forming members.</p></div></div>
+    <div class="part"><fig data-src="bayes_field.svg" data-w="690" data-alt="Density of field galaxies in magnitude and colour"></fig>
+      <div class="text"><h3>The field</h3><p>Measured outside $\theta_{500}$, scaled to each line of sight.</p></div></div>
+    <div class="part"><fig data-src="why_pz.svg" data-w="430" data-alt="Posterior of the cluster redshift"></fig>
+      <div class="text"><h3>Free for each cluster</h3><p>$A_j$: number of members</p><p>$z_j$: flat prior, $0.05 &lt; z &lt; 1.2$</p><p>$\boldsymbol{\epsilon}_j$: a small colour offset</p><p>Sampled together with the red sequence.</p></div></div>
+  </div>
+  <p class="refs">Profile: Navarro et al. 1997, Bartelmann 1996. Luminosity function: Schechter 1976. Sampling: NUTS (Hoffman &amp; Gelman 2014) in NumPyro (Phan et al. 2019), with Gibbs draws of z<sub>j</sub>. Plots: ACT-CL J0259.0&minus;0659, this work, Legacy Surveys DR11.</p>
+</section>
+
+<section class="slide">
+  <h2>Results: redshift recovery</h2>
+  <div class="body col" style="gap: 10px;">
+    <figure><fig data-src="recovery.svg" data-w="1190" data-alt="Hexagon density plots of fitted redshift against spectroscopic and MCMF redshift"></fig></figure>
+    <p class="small">The $p(z)$ are still too narrow: the 68% interval holds the reference redshift 54% (spec) and 47% (MCMF) of the time</p>
+  </div>
+  <p class="refs">Redshifts hidden from the fit; a fifth of the MCMF sample. Scatter: NMAD of &Delta;z/(1+z). Outliers: |&Delta;z|/(1+z) &gt; 0.05 (dotted). z<sub>MCMF</sub>: photometric, Klein, Mohr &amp; Davies 2024. z<sub>spec</sub>: that catalogue, redMaPPer (Rykoff et al. 2014), SPT-SZ (Bocquet et al. 2019), MCXC (Piffaretti et al. 2011).</p>
+</section>
+
+<section class="slide">
+  <h2>Summary</h2>
+  <div class="body col" style="align-items: stretch; gap: 34px;">
+    <p>A Bayesian model of the galaxies gives a $p(z)$ for each SZ cluster. Next:</p>
+    <ul style="display: grid; gap: 30px;">
+      <li>Reproduce previous cluster catalogues</li>
+      <li style="margin: 0;">Implement and validate multi-cluster support: each sight line is the sum of $K$ clusters
+        <div class="eq" style="font-size: 33px; margin: 26px 0 8px;">$$\frac{{\rm d}N}{{\rm d}\Omega\,{\rm d}m\,{\rm d}\boldsymbol{c}} = \sum_{k=1}^{K} A_k\,u_k(R)\,\frac{S(x_k)\,C(m)}{N_S}\;p_{\rm mem}(\boldsymbol{c}\,|\,x_k, z_k)\;+\;n\,\rho(m,\boldsymbol{c})$$</div></li>
+      <li style="margin: 0;">Better high-redshift calibration, $0.8 &lt; z &lt; 1.2$</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>References</h2>
+  <div class="reflist">
+    <p>Bartelmann 1996, A&amp;A 313, 697</p>
+    <p>Bleem et al. 2015, ApJS 216, 27 (SPT-SZ)</p>
+    <p>Bocquet et al. 2019, ApJ 878, 55 (SPT-SZ)</p>
+    <p>Conroy, Gunn &amp; White 2009, ApJ 699, 486 (FSPS)</p>
+    <p>Coulton et al. 2024, PRD 109, 063530 (ACT + Planck y-map)</p>
+    <p>Dey et al. 2019, AJ 157, 168 (Legacy Surveys)</p>
+    <p>Hilton et al. 2021, ApJS 253, 3 (ACT DR5 clusters)</p>
+    <p>Hoffman &amp; Gelman 2014, JMLR 15, 1593 (NUTS)</p>
+    <p>Klein et al. 2018, MNRAS 474, 3324 (MCMF)</p>
+    <p>Klein et al. 2019, MNRAS 488, 739 (MCMF)</p>
+    <p>Klein, Mohr &amp; Davies 2024, A&amp;A 690, A322 (ACT DR5 MCMF)</p>
+    <p>Lang 2014, AJ 147, 108 (unWISE)</p>
+    <p>Lang, Hogg &amp; Schlegel 2016, AJ 151, 36 (WISE forced photometry)</p>
+    <p>Navarro, Frenk &amp; White 1997, ApJ 490, 493</p>
+    <p>Phan, Pradhan &amp; Jankowiak 2019, arXiv:1912.11554 (NumPyro)</p>
+    <p>Piffaretti et al. 2011, A&amp;A 534, A109 (MCXC)</p>
+    <p>Rykoff et al. 2014, ApJ 785, 104 (redMaPPer)</p>
+    <p>Sadibekova et al. 2024, A&amp;A 688, A187 (MCXC-II)</p>
+    <p>Schechter 1976, ApJ 203, 297</p>
+    <p>Wright et al. 2010, AJ 140, 1868 (WISE)</p>
+  </div>
+  <p class="refs" style="right: 190px;">The Legacy Surveys consist of DECaLS, BASS and MzLS (legacysurvey.org/acknowledgment). ACT products from NASA LAMBDA. Software: Matplotlib, healpy, Astropy, KaTeX. Typeface: Inter.</p>
+</section>
+
+</div>
+<script>
+// each <fig> becomes a dark and a light <img>; CSS shows the one for the theme
+document.querySelectorAll('fig').forEach(f => {
+  const box = document.createElement('div');
+  for (const theme of ['dark', 'light']) {
+    const img = new Image();
+    img.className = theme[0];
+    img.alt = f.dataset.alt;
+    img.style.width = f.dataset.w + 'px';
+    img.src = `figures/${theme}/${f.dataset.src}`;
+    box.append(img);
+  }
+  f.replaceWith(box);
+});
+renderMathInElement(document.getElementById('deck'), {
+  delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+  trust: c => c.command === '\\htmlClass', strict: false
+});
+
+const deck = document.getElementById('deck');
+const slides = [...document.querySelectorAll('.slide')];
+const steps = s => +(s.dataset.steps || 0);
+slides.forEach((s, i) => { if (i) s.insertAdjacentHTML('beforeend', `<div class="num">${i}</div>`); });
+
+let scale = 1, slide = 0, step = 0;
+
+function drawCircles() {
+  document.querySelectorAll('.slide[data-steps] .eq').forEach(eq => {
+    eq.querySelector(':scope > svg')?.remove();
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const base = eq.getBoundingClientRect();
+    for (let k = 1; k <= steps(eq.closest('.slide')); k++) {
+      // the union of the boxes inside the term: the outer span's own box ignores fractions
+      const boxes = [...eq.querySelectorAll(`.katex-html .c${k}, .katex-html .c${k} *`)]
+        .filter(e => !e.matches('.vlist-t, .vlist-r, .vlist, .vlist-s, .strut, .pstrut, .vlist *:empty') && e.textContent.trim())
+        .map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
+      const x0 = Math.min(...boxes.map(r => r.left)), x1 = Math.max(...boxes.map(r => r.right));
+      const y0 = Math.min(...boxes.map(r => r.top)), y1 = Math.max(...boxes.map(r => r.bottom));
+      const e = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+      const w = (x1 - x0) / scale, h = (y1 - y0) / scale;
+      const set = (n, v) => e.setAttribute(n, v);
+      set('cx', ((x0 + x1) / 2 - base.left) / scale);
+      set('cy', ((y0 + y1) / 2 - base.top) / scale);
+      set('rx', w / 2 * 1.06 + 10);
+      set('ry', h / 2 + (h > 60 ? 8 : 12));
+      set('pathLength', 100);
+      e.dataset.k = k;
+      svg.append(e);
+    }
+    eq.append(svg);
+  });
+}
+function show() {
+  slides.forEach((s, i) => s.classList.toggle('active', i === slide));
+  const s = slides[slide];
+  s.querySelectorAll('.part').forEach((p, i) => p.classList.toggle('on', i === step));
+  s.querySelectorAll('ellipse').forEach(e => e.classList.toggle('on', +e.dataset.k === step));
+  history.replaceState(null, '', location.pathname + location.search + '#' + slide + (step ? '.' + step : ''));
+}
+function next() {
+  if (step < steps(slides[slide])) step++;
+  else if (slide < slides.length - 1) { slide++; step = 0; }
+  show();
+}
+function back() {
+  if (step > 0) step--;
+  else if (slide > 0) { slide--; step = steps(slides[slide]); }
+  show();
+}
+function fromHash() {
+  const [a, b] = location.hash.slice(1).split('.').map(Number);
+  slide = Math.min(Math.max(a || 0, 0), slides.length - 1);
+  step = Math.min(Math.max(b || 0, 0), steps(slides[slide]));
+  show();
+}
+function fit() {
+  scale = Math.min(innerWidth / 1600, innerHeight / 900);
+  deck.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  drawCircles();
+  show();
+}
+function toggleTheme() {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+  // keep the address in step, so that copying it shares the theme on screen
+  const q = new URLSearchParams(location.search);
+  if (q.has('theme')) { q.set('theme', t); history.replaceState(null, '', '?' + q + location.hash); }
+}
+document.getElementById('theme').addEventListener('click', e => { e.stopPropagation(); e.currentTarget.blur(); toggleTheme(); });
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); back(); }
+  else if (e.key === 'Home') { slide = step = 0; show(); }
+  else if (e.key === 'End') { slide = slides.length - 1; step = 0; show(); }
+  else if (e.key.toLowerCase() === 't') toggleTheme();
+  else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+deck.addEventListener('click', e => (e.clientX < innerWidth / 3 ? back() : next()));
+let touch = null;
+addEventListener('touchstart', e => { touch = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => {
+  const d = e.changedTouches[0].clientX - touch;
+  if (Math.abs(d) > 50) d < 0 ? next() : back();
+});
+addEventListener('resize', fit);
+addEventListener('hashchange', fromHash);
+fromHash();
+fit();
+document.fonts.ready.then(fit);
+</script>
+</body>
+</html>

@@ -6,4 +6,4 @@ View online: https://tombo367.github.io/talks/
 
 | Date | Talk | Slides |
 |---|---|---|
-| 8 December 2026 | SZ meeting: confirming SZ clusters with Legacy Survey photometry | [2026-12-08-sz-meeting](https://tombo367.github.io/talks/2026-12-08-sz-meeting/) |
+| 17 December 2026 | Bayesian Cluster Confirmation | [2026-12-17-bayesian-cluster-confirmation](https://tombo367.github.io/talks/2026-12-17-bayesian-cluster-confirmation/) |
