@@ -33,7 +33,7 @@ MODELS, DATA = REPO / "models", REPO / "data"
 POSTERIOR = MODELS / "rs_model_bayes_z_mcmf_z1p2" / "posterior.npz"      # three-colour run, worst R-hat 1.10
 INPUTS = DATA / "results/red_sequence_bayes/inputs_z_mcmf_z1p2.npz"
 RICHNESS_RS = MODELS / "rs_model_custom"                                  # used by the lambda(z) pipeline
-BINNED_RS = MODELS / "rs_model_custom_v2_binning/n20"
+JOINT_RS = MODELS / "rs_model_custom_v2_joint/n20"         # g-r, r-z and z-W1 fitted together, full covariance
 FIGURES = Path(__file__).resolve().parents[1] / "figures"
 CACHE = Path(sys.argv[1])
 CLUSTER, RA0, DEC0, Z_SPEC = "ACT-CL J0259.0-0659", 44.77, -6.991, 0.4208
@@ -196,7 +196,7 @@ def survey_areas():
     r180 = (ra + 180) % 360 - 180
     spt = ((r180 > -60) & (r180 < 105) & (LAT > -65) & (LAT < -40)).astype(float)
 
-    fig = plt.figure(figsize=(9.6, 5.6))
+    fig = plt.figure(figsize=(9.6, 5.9))
     ax = fig.add_subplot(projection="mollweide")
     X, Y = np.radians(LON), np.radians(LAT)
     ax.set_facecolor(mpl.colors.to_rgba(C["mute"], 0.16))
@@ -219,7 +219,7 @@ def survey_areas():
          plt.Line2D([], [], color=C["orange"], label="ACT DR5"),
          plt.Line2D([], [], color=C["green"], ls="--", label="SPT-SZ"),
          plt.Line2D([], [], color=C["ink"], marker="o", ms=4, ls="", label="MCXC-II clusters")]
-    fig.legend(handles=h, loc="outside lower center", ncols=5, fontsize=14, handlelength=1.4, columnspacing=1.3)
+    fig.legend(handles=h, loc="outside lower center", ncols=3, fontsize=15, handlelength=1.4, columnspacing=1.8)
     return fig
 
 
@@ -231,7 +231,7 @@ RS_HALF = 0.015
 def red_sequence_histograms():
     cat = np.load(CACHE / "calibration.npz")
     cat = {k: cat[k] for k in cat.files}
-    a_s, b_s, sig_s = (load_spline(BINNED_RS, n, "r-z")[0] for n in ("a", "b", "sig"))
+    a_s, b_s, sig_s = (load_spline(JOINT_RS, n, "r-z")[0] for n in ("a", "b", "sig"))
     fig, axes = plt.subplots(2, 3, figsize=(13.6, 6.5), height_ratios=(1.25, 1))
     dm_e, c_e, r_e = np.arange(-3, 2.01, 0.25), np.arange(0, 2.61, 0.065), np.arange(-0.8, 0.81, 0.05)
     for k, z in enumerate(RS_Z):
@@ -284,7 +284,7 @@ def red_sequence_evolution():
     z = np.linspace(0.06, 1.0, 300)
     titles = {"a": "Intercept $a(z)$", "b": "Slope $b(z)$", "sig": r"Intrinsic scatter $\sigma(z)$"}
     for ax, name in zip(axes, titles):
-        s, d = load_spline(BINNED_RS, name, "r-z")
+        s, d = load_spline(JOINT_RS, name, "r-z")
         u = d["used"] & (d["z_bins"] < 1.02)
         ax.errorbar(d["z_bins"][u], d["values"][u], d["errors"][u], fmt="o", ms=6, lw=1.3, color=C["blue"],
                     mec=C["bg"], mew=0.8, label="stacks of 20 clusters")

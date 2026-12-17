@@ -117,13 +117,11 @@ figcaption { font-size: 25px; color: var(--ink); margin-bottom: 12px; text-align
       <h3>Legacy Surveys</h3>
       <ul>
         <li>DECaLS, BASS and MzLS</li>
-        <li>DR11 adds other DECam data: DES, DELVE and DeROSITAS</li>
         <li>$g, r, z$, with $i$ in the south</li>
       </ul>
       <h3 style="margin-top: 40px;">WISE</h3>
       <ul>
-        <li>$W1$ and $W2$ (3.4 and 4.6 &micro;m)</li>
-        <li>Forced photometry on the unWISE coadds, at the optical source positions</li>
+        <li>$W1, W2$ (3.4, 4.6 &micro;m)</li>
       </ul>
     </div>
     <figure><fig data-src="survey_areas.svg" data-w="960" data-alt="Sky map of the WISE, Legacy Surveys, ACT DR5 and SPT-SZ areas with MCXC-II clusters"></fig></figure>
@@ -134,7 +132,7 @@ figcaption { font-size: 25px; color: var(--ink); margin-bottom: 12px; text-align
 <section class="slide">
   <h2>Red-sequence galaxies: I</h2>
   <div class="body"><figure><fig data-src="red_sequence_histograms.svg" data-w="1400" data-alt="Background-subtracted colour-magnitude histograms at three redshifts with the red-sequence model"></fig></figure></div>
-  <p class="refs">Stacked, background-subtracted galaxies within R<sub>500</sub> of spec-z clusters: redMaPPer (Rykoff et al. 2014), SPT-SZ (Bocquet et al. 2019), MCXC (Piffaretti et al. 2011). Photometry: Legacy Surveys DR11 (Dey et al. 2019). Dashed: intrinsic scatter.</p>
+  <p class="refs">Stacked, background-subtracted galaxies within R<sub>500</sub> of spec-z clusters: redMaPPer (Rykoff et al. 2014), SPT-SZ (Bocquet et al. 2019), MCXC (Piffaretti et al. 2011). Photometry: Legacy Surveys DR11 (Dey et al. 2019). Model: joint three-colour fit, this work; dashed: intrinsic scatter.</p>
 </section>
 
 <section class="slide">
@@ -143,7 +141,7 @@ figcaption { font-size: 25px; color: var(--ink); margin-bottom: 12px; text-align
     <p style="font-size: 34px;">$(r-z)_{\rm RS} = a(z) + b(z)\,\big[m_z - m_*(z)\big]\;\pm\;\sigma(z)$</p>
     <figure><fig data-src="red_sequence_evolution.svg" data-w="1420" data-alt="Intercept, slope and scatter of the r-z red sequence against redshift"></fig></figure>
   </div>
-  <p class="refs">This work, fitted to the same spec-z clusters. Photometry: Legacy Surveys DR11 (Dey et al. 2019). m<sub>*</sub>(z): passively evolving FSPS model (Conroy et al. 2009).</p>
+  <p class="refs">This work: joint fit to $g-r$, $r-z$ and $z-W1$ with a full intrinsic covariance, using the same spec-z clusters. Photometry: Legacy Surveys DR11 (Dey et al. 2019). m<sub>*</sub>(z): passively evolving FSPS model (Conroy et al. 2009).</p>
 </section>
 
 <section class="slide" data-steps="4">
@@ -214,7 +212,6 @@ figcaption { font-size: 25px; color: var(--ink); margin-bottom: 12px; text-align
   <h2>Results: redshift recovery</h2>
   <div class="body col" style="gap: 10px;">
     <figure><fig data-src="recovery.svg" data-w="1190" data-alt="Hexagon density plots of fitted redshift against spectroscopic and MCMF redshift"></fig></figure>
-    <p class="small">The $p(z)$ are still too narrow: the 68% interval holds the reference redshift 54% (spec) and 47% (MCMF) of the time</p>
   </div>
   <p class="refs">Redshifts hidden from the fit; a fifth of the MCMF sample. Scatter: NMAD of &Delta;z/(1+z). Outliers: |&Delta;z|/(1+z) &gt; 0.05 (dotted). z<sub>MCMF</sub>: photometric, Klein, Mohr &amp; Davies 2024. z<sub>spec</sub>: that catalogue, redMaPPer (Rykoff et al. 2014), SPT-SZ (Bocquet et al. 2019), MCXC (Piffaretti et al. 2011).</p>
 </section>
