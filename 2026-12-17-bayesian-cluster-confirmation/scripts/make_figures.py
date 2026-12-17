@@ -396,7 +396,7 @@ def mcmf_completeness():
                 arrowprops=dict(arrowstyle="-", color=C["ink"], lw=1.3, shrinkA=4))
     ax.text(-2.9, 0.5 * top, r"$C_{\rm cmp} = \dfrac{\mathrm{detected + missed}}{\mathrm{detected}}$" + f" $= {c_cmp:.1f}$",
             fontsize=19, va="center")
-    ax.set(xlabel=r"$m_z - m_*(z)$   (fainter $\rightarrow$)", ylabel="cluster galaxies per mag", yticks=[],
+    ax.set(xlabel=r"$m_z - m_*(z)$", ylabel="cluster galaxies per mag", yticks=[],
            xlim=(-3, 1.25), ylim=(0, 1.05 * top))
     return fig
 
