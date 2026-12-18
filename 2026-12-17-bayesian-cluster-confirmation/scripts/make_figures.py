@@ -611,41 +611,28 @@ def bayes_total():
 
 # ---------- 9: results ----------
 def recovery():
-    """Bayesian fit against z_spec, Klein's MCMF photo-z (z1C), and our own MCMF redshift (z_rec) for the
-    same clusters as the middle panel."""
     p = np.load(POSTERIOR)
     ref, fit, spec = p["z_ref_free"], p["z_free_quantiles"][:, 1], p["z_ref_is_spec_free"]
     lo, hi = p["z_free_quantiles"][:, 0], p["z_free_quantiles"][:, 2]
-    t = Table.read(DATA / "results/mcmf_template_peaks.ecsv")
-    row = {k: i for i, k in enumerate(np.char.strip(np.asarray(t["cluster_id"]).astype(str)))}
-    ours = np.full(len(ref), np.nan)
-    for i, (cid, cat) in enumerate(zip(np.char.strip(p["free_cluster_id"].astype(str)),
-                                       np.char.strip(p["free_catalogue"].astype(str)))):
-        if cat == "mcmf" and cid in row:
-            ours[i] = float(t["z_rec"][row[cid]])
-    fig, axes = plt.subplots(1, 3, figsize=(19.5, 6.6), sharey=True, layout="compressed")
+    fig, axes = plt.subplots(1, 2, figsize=(13.2, 6.5), sharey=True, layout="compressed")
     ext, nm = (0, 1.25), LogNorm(1, 60)
-    panels = ((spec, ref, r"$z_{\rm spec}$"), (~spec, ref, r"$z_{\rm MCMF}$ (Klein+24)"),
-              (~spec & np.isfinite(ours), ours, r"$z_{\rm MCMF}$ (ours)"))
-    for ax, (sel, x, lab) in zip(axes, panels):
-        hb = ax.hexbin(x[sel], fit[sel], gridsize=42, extent=(*ext, *ext), mincnt=1, norm=nm,
+    for ax, sel, lab in ((axes[0], spec, r"z_{\rm spec}"), (axes[1], ~spec, r"z_{\rm MCMF}")):
+        hb = ax.hexbin(ref[sel], fit[sel], gridsize=42, extent=(*ext, *ext), mincnt=1, norm=nm,
                        cmap=trim(C["seq"], 0.28), linewidths=0.3, edgecolors=C["bg"])
-        g = np.linspace(*ext, 50)
-        ax.plot(g, g, color=C["pink"], lw=1.5)
+        t = np.linspace(*ext, 50)
+        ax.plot(t, t, color=C["pink"], lw=1.5)
         for sg in (-1, 1):
-            ax.plot(g, g + sg * 0.05 * (1 + g), color=C["pink"], lw=1.2, ls=":")
-        d = (fit[sel] - x[sel]) / (1 + x[sel])
+            ax.plot(t, t + sg * 0.05 * (1 + t), color=C["pink"], lw=1.2, ls=":")
+        d = (fit[sel] - ref[sel]) / (1 + ref[sel])
         nmad = 1.4826 * np.median(np.abs(d - np.median(d)))
         out = np.mean(np.abs(d) > 0.05)
         print(lab, sel.sum(), f"NMAD {nmad:.4f}, outliers {np.sum(np.abs(d) > 0.05)} ({out:.3f}), "
-              f"68% coverage {np.mean((x >= lo) & (x <= hi), where=sel):.2f}")
+              f"68% coverage {np.mean((ref >= lo) & (ref <= hi), where=sel):.2f}")
         ax.set_title(f"{sel.sum()} clusters:  scatter {nmad:.4f},  outliers {100 * out:.0f}%", pad=12)
-        ax.set(xlim=ext, ylim=ext, xlabel=lab)
+        ax.set(xlim=ext, ylim=ext, xlabel=f"${lab}$")
         ax.set_aspect("equal")
-    for ax in axes[1:]:
-        ax.set_xticks(np.arange(0.2, 1.21, 0.2))  # no 0.0, which would touch the 1.2 of the panel to the left
     axes[0].set_ylabel("$z$ from the Bayesian fit")
-    cb = fig.colorbar(hb, ax=axes, label="clusters per hexagon", pad=0.012, ticks=[1, 3, 10, 30])
+    cb = fig.colorbar(hb, ax=axes, label="clusters per hexagon", pad=0.015, ticks=[1, 3, 10, 30])
     cb.ax.set_yticklabels(["1", "3", "10", "30"])
     cb.ax.minorticks_off()
     cb.outline.set_visible(False)
