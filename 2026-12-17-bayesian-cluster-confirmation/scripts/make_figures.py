@@ -682,12 +682,8 @@ def next_coverage():
     fig, ax = plt.subplots(figsize=(5.6, 5.0))
     ax.plot([0, 1], [0, 1], color=C["mute"], lw=1.5, ls=":")
     ax.plot(level, hit, color=C["violet"])
-    y68 = np.interp(0.68, level, hit)
-    ax.plot([0.68], [y68], "o", ms=9, color=C["pink"], mec=C["bg"], mew=2)
-    ax.annotate(f"overconfident: the 68%\ninterval holds the truth\n{100 * y68:.0f}% of the time", (0.68, y68), (0.42, 0.04),
-                fontsize=16, ha="left", va="bottom",
-                arrowprops=dict(arrowstyle="-", color=C["ink"], lw=1.2, shrinkA=2, shrinkB=6))
-    ax.text(0.27, 0.8, "too broad", fontsize=16, color=C["mute"], ha="center")
+    ax.text(0.27, 0.8, "underconfident", fontsize=16, color=C["mute"], ha="center")
+    ax.text(0.73, 0.2, "overconfident", fontsize=16, color=C["mute"], ha="center")
     ax.set(xlabel="credible level", ylabel="fraction containing the true $z$", xlim=(0, 1), ylim=(0, 1),
            xticks=[0, 0.5, 1], yticks=[0, 0.5, 1])
     ax.set_aspect("equal")
