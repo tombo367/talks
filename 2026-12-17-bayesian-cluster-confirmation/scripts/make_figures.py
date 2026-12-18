@@ -639,10 +639,65 @@ def recovery():
     return fig
 
 
+# ---------- 11: next steps ----------
+def next_multi():
+    """Illustration of the K = 2 model: r-z along one sight line holding clusters at the two redshifts of
+    ACT-CL J0143.5-4451, from the fitted red and blue member model, plus a field taken from the example
+    cluster's background annulus. Amplitudes follow the two richness peaks."""
+    row, *_ = curves_of("ACT-CL J0143.5-4451")
+    zs, amps = [float(z) for z in row["z_peaks"][:2]], [float(a) for a in row["amplitude_peaks"][:2]]
+    g, info = example()
+    th = info["theta500_deg"]
+    c = np.linspace(-0.3, 2.2, 600)
+    ann = (g["separation_deg"] > th) & (g["separation_deg"] < 0.5)
+    e = np.arange(-0.3, 2.21, 0.05)
+    field = np.histogram(g["r-z"][ann], e)[0] * th ** 2 / (0.25 - th ** 2) / 0.05
+    field = np.interp(c, 0.5 * (e[1:] + e[:-1]), gaussian_filter1d(field.astype(float), 2))
+    comps = []
+    for z, a in zip(zs, amps):
+        m = model_at(z)
+        comps.append(a * ((1 - m["phi"]) * norm.pdf(c, m["a"], m["sig"])
+                          + m["phi"] * norm.pdf(c, m["a"] + m["delta"], m["sig_blue"])))
+    fig, ax = plt.subplots(figsize=(7.4, 4.6))
+    ax.fill_between(c, field, color=C["mute"], alpha=0.35, lw=0, label="field")
+    for y, col, z in zip(comps, (C["violet"], C["pink"]), zs):
+        ax.fill_between(c, y, color=col, alpha=0.2, lw=0)
+        ax.plot(c, y, color=col, label=f"cluster at $z = {z:.2f}$")
+    ax.plot(c, field + sum(comps), color=C["ink"], lw=2, ls="--", label="sum")
+    ax.set(xlabel="$r - z$", ylabel="galaxies per unit colour", yticks=[], xlim=(-0.3, 2.2), ylim=(0, None))
+    ax.legend(loc="upper left")
+    return fig
+
+
+def next_coverage():
+    """Coverage of the central credible intervals of z on the held-out spec-z clusters."""
+    p = np.load(POSTERIOR)
+    spec = p["z_ref_is_spec_free"]
+    zs, ref = p["z_free"][:, spec], p["z_ref_free"][spec]
+    level = np.linspace(0.02, 0.98, 49)
+    lo = np.quantile(zs, 0.5 - level / 2, axis=0)  # (levels, clusters)
+    hi = np.quantile(zs, 0.5 + level / 2, axis=0)
+    hit = ((ref >= lo) & (ref <= hi)).mean(axis=1)
+    print(f"coverage of the 68% interval: {np.interp(0.68, level, hit):.2f} ({spec.sum()} clusters)")
+    fig, ax = plt.subplots(figsize=(5.6, 5.0))
+    ax.plot([0, 1], [0, 1], color=C["mute"], lw=1.5, ls=":")
+    ax.plot(level, hit, color=C["violet"])
+    y68 = np.interp(0.68, level, hit)
+    ax.plot([0.68], [y68], "o", ms=9, color=C["pink"], mec=C["bg"], mew=2)
+    ax.annotate(f"overconfident: the 68%\ninterval holds the truth\n{100 * y68:.0f}% of the time", (0.68, y68), (0.42, 0.04),
+                fontsize=16, ha="left", va="bottom",
+                arrowprops=dict(arrowstyle="-", color=C["ink"], lw=1.2, shrinkA=2, shrinkB=6))
+    ax.text(0.27, 0.8, "too broad", fontsize=16, color=C["mute"], ha="center")
+    ax.set(xlabel="credible level", ylabel="fraction containing the true $z$", xlim=(0, 1), ylim=(0, 1),
+           xticks=[0, 0.5, 1], yticks=[0, 0.5, 1])
+    ax.set_aspect("equal")
+    return fig
+
+
 RASTER = {"why_sz", "why_optical"}
 ALL = [why_sz, why_optical, why_pz, survey_areas, red_sequence_histograms, red_sequence_evolution,
        mcmf_colour, mcmf_radial, mcmf_background, mcmf_completeness, mcmf_lambda, mcmf_curves, mcmf_template, two_peaks,
-       bayes_profile, bayes_luminosity, bayes_colour, bayes_field, bayes_total, recovery]
+       bayes_profile, bayes_luminosity, bayes_colour, bayes_field, bayes_total, recovery, next_multi, next_coverage]
 
 if __name__ == "__main__":
     wanted = set(sys.argv[2:])

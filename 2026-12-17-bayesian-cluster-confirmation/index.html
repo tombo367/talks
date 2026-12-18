@@ -221,29 +221,44 @@ figcaption { font-size: 25px; color: var(--ink); margin-bottom: 12px; text-align
   <div class="body col" style="align-items: stretch;">
     <ul style="display: grid; gap: 30px;">
       <li style="margin: 0;">A joint red-sequence model in $g-r$, $r-z$ and $z-W1$, calibrated on spec-z clusters</li>
-      <li style="margin: 0;">MCMF richness curves, reimplemented on Legacy Surveys</li>
-      <li style="margin: 0;">A Bayesian model of every galaxy near a cluster, as members or field, giving $p(z)$ and the number of members</li>
-      <li style="margin: 0;">On held-out clusters: scatter 0.008 against z<sub>spec</sub>, with 2% outliers</li>
+      <li style="margin: 0;">Independent MCMF-like implementation and validation</li>
+      <li style="margin: 0;">A Bayesian cluster model to infer proper posteriors</li>
     </ul>
   </div>
 </section>
 
 <section class="slide">
-  <h2>Next steps</h2>
-  <div class="body col" style="align-items: stretch;">
-    <ol class="steps">
-      <li>Multi-cluster support: each sight line is the sum of $K$ clusters
-        <div class="eq" style="font-size: 24px; margin: 6px 0 0;">$$\frac{{\rm d}N}{{\rm d}\Omega\,{\rm d}m\,{\rm d}\boldsymbol{c}} = \sum_{k=1}^{K} A_k\,u_k(R)\,\frac{S(x_k)\,C(m)}{N_S}\;p_{\rm mem}(\boldsymbol{c}\,|\,x_k, z_k)\;+\;n\,\rho(m,\boldsymbol{c})$$</div></li>
-      <li>Better high-redshift calibration, $0.8 &lt; z &lt; 1.2$</li>
-      <li>Validate on mocks drawn from the model itself
-        <p class="sub">Check the coverage of both the redshift and the number of clusters on each sight line.</p>
-        <p class="sub"><b>Coverage:</b> fit many mocks where the truth is known. A 68% interval should contain the true value in 68% of them. Less means the posteriors are overconfident, and more means they are too broad.</p></li>
-      <li>Reproduce previous cluster catalogues, and compare with Matt H&rsquo;s code, which Martine is running on the same data</li>
-      <li>Run on the ACT DR6 cluster catalogue</li>
-      <li>Feed $p(z)$ and the number of clusters into the cluster likelihood
-        <p class="sub">The best way to include the number of clusters is still open.</p></li>
-    </ol>
+  <h2>Next steps I</h2>
+  <div class="body">
+    <div class="text">
+      <ol class="steps">
+        <li>Multi-cluster support: each sight line is the sum of $K$ clusters
+          <div class="eq" style="font-size: 22px; margin: 14px 0 0;">$$\frac{{\rm d}N}{{\rm d}\Omega\,{\rm d}m\,{\rm d}\boldsymbol{c}} = \sum_{k=1}^{K} A_k\,u_k(R)\,\frac{S(x_k)\,C(m)}{N_S}\;p_{\rm mem}(\boldsymbol{c}\,|\,x_k, z_k)\;+\;n\,\rho(m,\boldsymbol{c})$$</div></li>
+        <li>Better high-redshift calibration, $0.8 &lt; z &lt; 1.2$</li>
+      </ol>
+    </div>
+    <figure><fig data-src="next_multi.svg" data-w="640" data-alt="Model colour distribution along one sight line with two clusters and the field"></fig></figure>
   </div>
+  <p class="refs">Illustration: the fitted member model for two clusters at the redshifts of ACT-CL J0143.5&minus;4451, scaled by its two richness peaks; field from J0259.0&minus;0659.</p>
+</section>
+
+<section class="slide">
+  <h2>Next steps II</h2>
+  <div class="body">
+    <div class="text">
+      <ol class="steps" start="3">
+        <li>Validate on mocks drawn from the model itself
+          <p class="sub">Check the coverage of both the redshift and the number of clusters on each sight line.</p>
+          <p class="sub"><b>Coverage:</b> fit many mocks where the truth is known. A 68% interval should contain the true value in 68% of them. Less means the posteriors are overconfident, and more means they are too broad.</p></li>
+        <li>Reproduce previous cluster catalogues and apply to SO, cross-referenced with an independent method</li>
+        <li>Run on the ACT DR6 cluster catalogue</li>
+        <li>Feed $p(z)$ and the number of clusters into the cluster likelihood
+          <p class="sub">The best way to include the number of clusters is still open.</p></li>
+      </ol>
+    </div>
+    <figure><fig data-src="next_coverage.svg" data-w="460" data-alt="Coverage of the redshift credible intervals against credible level"></fig></figure>
+  </div>
+  <p class="refs">Coverage of z on the 757 held-out spec-z clusters.</p>
 </section>
 
 </div>
