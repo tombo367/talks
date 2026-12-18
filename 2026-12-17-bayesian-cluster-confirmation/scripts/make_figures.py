@@ -380,24 +380,26 @@ def mcmf_completeness():
     z, depth = 1.2, float(np.percentile(np.load(INPUTS)["depth"], 5))
     print(f"shallow depth {depth:.2f}")
     ms = float(cc.get_mstar("z")(z))
-    m = np.linspace(ms - 3, ms + 1.25, 400)
+    m = np.linspace(ms - 3, ms + 2, 500)
     s = cc.richness.__globals__["schechter"](m, ms)
     seen = s * completeness(m, depth)
-    c_cmp = np.trapezoid(s, m) / np.trapezoid(seen, m)
     x = m - ms
+    used = x <= 1.25  # MCMF integrates from m* - 3 to m* + 1.25
+    c_cmp = np.trapezoid(s[used], m[used]) / np.trapezoid(seen[used], m[used])
     fig, ax = plt.subplots(figsize=(7.4, 4.6))
-    ax.fill_between(x, seen, color=C["violet"], alpha=0.3, lw=0)
-    ax.fill_between(x, seen, s, color=C["pink"], alpha=0.35, lw=0)
+    ax.fill_between(x[used], seen[used], color=C["violet"], alpha=0.3, lw=0)
+    ax.fill_between(x[used], seen[used], s[used], color=C["pink"], alpha=0.35, lw=0)
     ax.plot(x, seen, color=C["violet"])
     ax.plot(x, s, color=C["pink"])
     top = s.max()
+    ax.axvline(1.25, color=C["mute"], ls=":", lw=1.5)
     ax.text(0.28, 0.2 * top, "detected", ha="center", fontsize=18)
     ax.annotate("missed:\ntoo faint", (0.95, 0.78 * top), (-0.5, 0.92 * top), fontsize=18, ha="center", va="center",
                 arrowprops=dict(arrowstyle="-", color=C["ink"], lw=1.3, shrinkA=4))
     ax.text(-2.9, 0.5 * top, r"$C_{\rm cmp} = \dfrac{\mathrm{detected + missed}}{\mathrm{detected}}$" + f" $= {c_cmp:.1f}$",
             fontsize=19, va="center")
     ax.set(xlabel=r"$m_z - m_*(z)$", ylabel="cluster galaxies per mag", yticks=[],
-           xlim=(-3, 1.25), ylim=(0, 1.05 * top))
+           xlim=(-3, 2), ylim=(0, 1.05 * top))
     return fig
 
 
